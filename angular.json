@@ -24,7 +24,7 @@
               "src/favicon.ico",
               "src/assets",
               {
-                "glob": "_redircts",
+                "glob": "_redirects",
                 "input": "src",
                 "output": "/"
               }

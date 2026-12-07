@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { CartService } from '../services/cart.service';
 
 @Component({
   selector: 'app-navbar',
@@ -6,6 +7,14 @@ import { Component } from '@angular/core';
   styleUrls: ['./navbar.component.css']
 })
 export class NavbarComponent {
+  readonly cartCount$ = this.cartService.totalCount$;
+
+  constructor(private readonly cartService: CartService) {}
+
+  openCart(): void {
+    this.cartService.openCart();
+  }
+
   ScrollToBottom(){
     window.scrollTo({
       top: document.body.scrollHeight,

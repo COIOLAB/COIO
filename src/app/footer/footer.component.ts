@@ -13,5 +13,5 @@ export class FooterComponent {
   faHome =faHome;
   faEnvelope=faEnvelope;
   faClock=faClock;
-  address="COIO\nRoom 1-2, Sharda Estate,\nVazira Naka,\nBorivali (West),\nMumbai-400091\n";
+  address = "THE EVARAA Lifestyle\nBlended, Bottled & Packaged in Mumbai, India\nwww.theevaraalifestyle.com";
 }

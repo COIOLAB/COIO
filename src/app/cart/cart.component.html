@@ -1,0 +1,143 @@
+<ng-container *ngIf="isCartOpen$ | async">
+  <div class="cart-backdrop" (click)="close()"></div>
+
+  <aside class="cart-drawer" role="dialog" aria-modal="true" aria-label="Shopping Cart">
+    <header class="cart-header">
+      <div>
+        <h5 class="cart-title mb-0">
+          Your Cart
+          <span class="cart-count-pill" *ngIf="(totalCount$ | async) as count">{{ count }}</span>
+        </h5>
+      </div>
+      <button type="button" class="btn-close-cart" aria-label="Close cart" (click)="close()">
+        &times;
+      </button>
+    </header>
+
+    <div class="cart-body" *ngIf="items$ | async as items">
+      <!-- Confirmation state after placing order -->
+      <div class="order-confirmation" *ngIf="lastResult && items.length === 0">
+        <div class="confirmation-icon">&#10003;</div>
+        <h6>Order Prepared!</h6>
+        <p class="text-muted small mb-2">
+          Order ID: <strong>{{ lastResult.order.orderId }}</strong>
+        </p>
+
+        <div class="alert alert-success py-2 px-3 small mb-2" *ngIf="lastResult.sheetLogged">
+          Order logged to your Google Sheet.
+        </div>
+        <div class="alert alert-warning py-2 px-3 small mb-2"
+          *ngIf="lastResult.sheetConfigured && !lastResult.sheetLogged">
+          Could not reach the Google Sheet webhook{{ lastResult.sheetError ? ': ' + lastResult.sheetError : '' }}. You
+          can still download the CSV below.
+        </div>
+        <div class="alert alert-info py-2 px-3 small mb-2" *ngIf="!lastResult.sheetConfigured">
+          WhatsApp opened with your order. Connect your Google Sheets Web App URL in
+          <code>order.config.ts</code> to auto-log orders, or download the Excel CSV below.
+        </div>
+
+        <div class="d-grid gap-2 mt-3">
+          <a class="btn btn-success" [href]="lastResult.whatsappUrl" target="_blank" rel="noopener">
+            Open WhatsApp Order Message
+          </a>
+          <button type="button" class="btn btn-outline-secondary btn-sm" (click)="downloadCsv()">
+            Download Order (.csv for Excel)
+          </button>
+          <button type="button" class="btn btn-link btn-sm" (click)="startNewOrder(); browseProducts()">
+            Continue Shopping
+          </button>
+        </div>
+      </div>
+
+      <!-- Empty cart state -->
+      <div class="cart-empty" *ngIf="!lastResult && items.length === 0">
+        <p class="mb-3 text-muted">Your cart is currently empty.</p>
+        <button type="button" class="btn btn-evaraa" (click)="browseProducts()">
+          Browse Products
+        </button>
+      </div>
+
+      <!-- Cart items + checkout form -->
+      <ng-container *ngIf="items.length > 0">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="small text-muted">{{ totalCount$ | async }} item(s) selected</span>
+          <button type="button" class="btn btn-link btn-sm text-danger p-0" (click)="clearCart()">
+            Clear Cart
+          </button>
+        </div>
+
+        <ul class="cart-items-list">
+          <li class="cart-item" *ngFor="let item of items; trackBy: trackByProductId">
+            <img [src]="item.product.imgSrc" [alt]="item.product.title" class="cart-item-img" />
+            <div class="cart-item-info">
+              <div class="cart-item-title">{{ item.product.title }}</div>
+              <div class="cart-item-unit-price">
+                {{ currencySymbol }}{{ item.product.price }} each
+              </div>
+              <div class="cart-item-actions">
+                <div class="qty-control">
+                  <button type="button" class="qty-btn" aria-label="Decrease quantity"
+                    (click)="decrement(item.product.id)">
+                    &minus;
+                  </button>
+                  <span class="qty-value">{{ item.quantity }}</span>
+                  <button type="button" class="qty-btn" aria-label="Increase quantity"
+                    (click)="increment(item.product.id)">
+                    +
+                  </button>
+                </div>
+                <span class="cart-item-subtotal">
+                  {{ currencySymbol }}{{ item.product.price * item.quantity }}
+                </span>
+                <button type="button" class="btn-remove-item" aria-label="Remove item"
+                  (click)="remove(item.product.id)">
+                  Remove
+                </button>
+              </div>
+            </div>
+          </li>
+        </ul>
+
+        <div class="cart-summary">
+          <div class="d-flex justify-content-between align-items-center">
+            <span class="fw-semibold">Total Amount</span>
+            <span class="cart-total-amount">{{ currencySymbol }}{{ totalAmount$ | async }}</span>
+          </div>
+        </div>
+
+        <form class="checkout-form" (ngSubmit)="placeOrder(items)" #checkoutForm="ngForm">
+          <h6 class="checkout-heading">Delivery Details</h6>
+
+          <div class="mb-2">
+            <input id="cartCustomerName" name="customerName" type="text" class="form-control form-control-sm"
+              placeholder="Enter your name" [(ngModel)]="customer.name" required />
+          </div>
+
+          <div class="mb-2">
+            <input id="cartCustomerPhone" name="customerPhone" type="tel" class="form-control form-control-sm"
+              placeholder="e.g. 9876543210" [(ngModel)]="customer.phone" required />
+          </div>
+
+          <div class="mb-2">
+            <textarea id="cartCustomerAddress" name="customerAddress" rows="2" class="form-control form-control-sm"
+              placeholder="House/Flat, Street, City, Pincode" [(ngModel)]="customer.address" required></textarea>
+          </div>
+
+          <div class="mb-3">
+            <input id="cartCustomerNotes" name="customerNotes" type="text" class="form-control form-control-sm"
+              placeholder="Any custom request or gift note" [(ngModel)]="customer.notes" />
+          </div>
+
+          <div class="alert alert-danger py-2 px-3 small mb-2" *ngIf="formError">
+            {{ formError }}
+          </div>
+
+          <button type="submit" class="btn btn-evaraa w-100" [disabled]="isSubmitting">
+            <span *ngIf="!isSubmitting">Place Order on WhatsApp</span>
+            <span *ngIf="isSubmitting">Updating Sheet &amp; Opening WhatsApp...</span>
+          </button>
+        </form>
+      </ng-container>
+    </div>
+  </aside>
+</ng-container>

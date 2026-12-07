@@ -1,30 +1,62 @@
-<div class="container">
-    <!-- Images Filter Buttons Section -->
-    <div class=" container-fluid mt-5" id="filter-buttons">
-      <div class="col-12 justify-content-center d-flex flex-wrap" >
-        <button class="button button-secondary button-pipaluk my-2 mx-2" [class.active]="activeFilter === 'all'" (click)="setFilter('all')">Show all</button>
-        <button class="button button-secondary button-pipaluk my-2 mx-2" [class.active]="activeFilter === 'Hamper'" (click)="setFilter('Hamper')">Hampers</button>
-        <button class="button button-secondary button-pipaluk my-2 mx-2" [class.active]="activeFilter === 'Soap'" (click)="setFilter('Soap')">Soaps</button>
-        <button class="button button-secondary button-pipaluk my-2 mx-2" [class.active]="activeFilter === 'Oils'" (click)="setFilter('Oils')">Oils</button>
-        <button class="button button-secondary button-pipaluk my-2 mx-2" [class.active]="activeFilter === 'Lamps'" (click)="setFilter('Lamps')">Home Decor</button>
-
-      </div>
-    </div>
-    <!-- Filterable Images / Cards Section -->
-    <div class="row px-2 mt-4 gap-3" id="filterable-cards">
-      <ng-container *ngFor="let chunk of chunkArray(cards, 4)">
-        <!-- <div class="row"> -->
-          <div class="card p-0 col-md-4" *ngFor="let card of chunk" >
-            <img loading="lazy" [src]="card.imgSrc" alt="img">
-            <div class="card-body">
-              <h6 class="card-title">{{ card.title }}</h6>
-              <p class="card-text">{{ card.description }}</p>
-            </div>
-            <button class="button button-secondary button-pipaluk my-2 mx-2" (click)="order(card.title)">Place your Order</button>
-            <!-- <button class="button-primary" (click)="order(card.title)"> Place your Order</button> -->
-          </div>
-        <!-- </div> -->
-      </ng-container>
+<div class="container pb-5">
+  <!-- Images Filter Buttons Section -->
+  <div class="container-fluid mt-5" id="filter-buttons">
+    <div class="col-12 justify-content-center d-flex flex-wrap">
+      <button class="button button-secondary button-pipaluk my-2 mx-2" [class.active]="activeFilter === 'all'" (click)="setFilter('all')">Show all</button>
+      <button class="button button-secondary button-pipaluk my-2 mx-2" [class.active]="activeFilter === 'Fresh'" (click)="setFilter('Fresh')">Fresh &amp; Aquatic</button>
+      <button class="button button-secondary button-pipaluk my-2 mx-2" [class.active]="activeFilter === 'Floral'" (click)="setFilter('Floral')">Floral &amp; Fruity</button>
+      <button class="button button-secondary button-pipaluk my-2 mx-2" [class.active]="activeFilter === 'Woody'" (click)="setFilter('Woody')">Woody &amp; Amber</button>
+      <button class="button button-secondary button-pipaluk my-2 mx-2" [class.active]="activeFilter === 'Combo'" (click)="setFilter('Combo')">Combo Sets (3 &times; 20ml)</button>
     </div>
   </div>
-  
+
+  <!-- Filterable Images / Cards Section -->
+  <div class="row px-2 mt-4 gap-3" id="filterable-cards">
+    <div class="card p-0 col-md-4" *ngFor="let card of filteredCards">
+      <img loading="lazy" [src]="card.imgSrc" [alt]="card.title">
+      <div class="card-body d-flex flex-column">
+        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+          <h6 class="card-title mb-0">{{ card.title }}</h6>
+          <span class="product-price">{{ currencySymbol }}{{ card.price }}</span>
+        </div>
+        <p class="card-text">{{ card.description }}</p>
+      </div>
+
+      <div class="card-footer-actions px-2 pb-2">
+        <button
+          *ngIf="getQuantity(card.id) === 0"
+          type="button"
+          class="button button-secondary button-pipaluk w-100"
+          (click)="addToCart(card)"
+        >
+          Add to Cart
+        </button>
+
+        <div *ngIf="getQuantity(card.id) > 0" class="in-cart-controls">
+          <div class="product-qty-stepper">
+            <button type="button" class="stepper-btn" aria-label="Decrease quantity" (click)="decrement(card.id)">&minus;</button>
+            <span class="stepper-val">{{ getQuantity(card.id) }}</span>
+            <button type="button" class="stepper-btn" aria-label="Increase quantity" (click)="increment(card.id)">+</button>
+          </div>
+          <button type="button" class="button button-secondary button-pipaluk flex-grow-1" (click)="openCart()">
+            View Cart
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Floating Cart Bar when items are in cart -->
+<div class="floating-cart-bar" *ngIf="(totalCount$ | async) as count">
+  <div class="floating-cart-inner">
+    <div>
+      <strong>{{ count }} item(s)</strong> in cart
+      <span class="mx-2">&bull;</span>
+      <strong>{{ currencySymbol }}{{ totalAmount$ | async }}</strong>
+    </div>
+    <button type="button" class="btn btn-light btn-sm fw-semibold" (click)="openCart()">
+      Open Cart &amp; Checkout
+    </button>
+  </div>
+</div>

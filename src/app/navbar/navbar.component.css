@@ -1,0 +1,38 @@
+.evaraa-navbar {
+  background-color: #fcf5f2 !important;
+  border-color: #eadbd4 !important;
+}
+
+.evaraa-navbar .nav-link {
+  color: #162e44 !important;
+  font-weight: 500;
+  transition: color 0.2s ease;
+}
+
+.evaraa-navbar .nav-link:hover {
+  color: #b5863d !important;
+}
+
+.cart-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.cart-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background-color: #b5863d;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}

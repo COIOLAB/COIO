@@ -1,4 +1,7 @@
 import { Component, OnInit } from '@angular/core';
+import { ORDER_CONFIG } from '../config/order.config';
+import { Product } from '../models/cart.model';
+import { CartService } from '../services/cart.service';
 
 @Component({
   selector: 'app-products',
@@ -6,55 +9,158 @@ import { Component, OnInit } from '@angular/core';
   styleUrls: ['./products.component.css']
 })
 export class ProductsComponent implements OnInit {
-  ngOnInit(): void {
-    this.ScrollToTop()
-    let filter:string|null=sessionStorage.getItem('filter');
-    this.activeFilter= filter?filter:'all';
-  }
-  ScrollToTop(){
-    window.scrollTo({
-      top: 0,
-      behavior: 'smooth' // Optional: Smooth scrolling animation
-    });
-  }
-  activeFilter: string = 'all';
-  cards = [
-    { imgSrc: 'assets/images/hampers/h1.jpg', title: 'Jumbo Hamper', description: ' COIO Handcrafted Gift Solutions is here for you.. \n✅ Healthy \n✅ Actual ingredient Additions\n❌ No Artificial Colors \n❌ No Chemicals \n❌ No paraben and SLS ', dataName: 'Hamper' },
-    // { imgSrc: 'assets/images/hampers/h2.jpg', title: 'Jumbo Hamper', description: ' COIO Handcrafted Gift Solutions is here for you.. \n❌ No Artificial Colors \n❌ No Chemicals \n❌ No paraben and SLS \n✅ Healthy \n✅ Actual ingredient Additions', dataName: 'Hamper' },
-    // { imgSrc: 'assets/images/hampers/h3.jpg', title: 'Jumbo Hamper', description: ' COIO Handcrafted Gift Solutions is here for you.. \n❌ No Artificial Colors \n❌ No Chemicals \n❌ No paraben and SLS \n✅ Healthy \n✅ Actual ingredient Additions', dataName: 'Hamper' },
-    // { imgSrc: 'assets/images/hampers/h4.jpg', title: 'Jumbo Hamper', description: ' COIO Handcrafted Gift Solutions is here for you.. \n❌ No Artificial Colors \n❌ No Chemicals \n❌ No paraben and SLS \n✅ Healthy \n✅ Actual ingredient Additions', dataName: 'Hamper' },
-    { imgSrc: 'assets/images/hampers/20240810_192603.jpg', title: 'Premium Hamper', description: 'The perfect gift box featuring a handcrafted coconut bowl, a stylish lamp, a soothing candle, and a beautifully hand-embroidered hand towel.  \n✅ Healthy \n✅ Actual ingredient Additions\n❌ No Artificial Colors \n❌ No Chemicals \n❌ No paraben and SLS ', dataName: 'Hamper' },
-    { imgSrc: 'assets/images/hampers/Hair Oil Combo.jpg', title: 'Hair Oil Combo', description: 'COIO Haircare Combo features a delightful handmade soap and a natural cold-pressed hair oil, complemented by a coconut handcrafted soap case.. \n✅ Healthy \n✅ Actual ingredient Additions \n❌ No Artificial Colors \n❌ No Chemicals \n❌ No paraben and SLS', dataName: 'Hamper' },
-    { imgSrc: 'assets/images/soaps/s1.jpg', title: 'Coconut Soap \u2022 90gm', description: 'Helps in skin moisturization\n✅Organic \n✅ Handmade \n✅ Vegan \n✅ Artifical Colors \n❌ Animal Cruelty \n❌ Artificial Chemicals \n❌ Parabens', dataName: 'Soap' },
-    { imgSrc: 'assets/images/soaps/s2.jpg', title: 'Turmeric Soap \u2022 90gm', description: 'Helps in skin enhancement\n✅Organic \n✅ Handmade \n✅ Vegan \n✅ Artifical Colors \n❌ Animal Cruelty \n❌ Artificial Chemicals \n❌ Parabens', dataName: 'Soap' },
-    { imgSrc: 'assets/images/soaps/s3.jpg', title: 'Coffee Soap \u2022 90gm', description: 'Helps in skin exfoliation\n✅Organic \n✅ Handmade \n✅ Vegan \n✅ Artifical Colors \n❌ Animal Cruelty \n❌ Artificial Chemicals \n❌ Parabens', dataName: 'Soap' },
-    { imgSrc: 'assets/images/oils/o1.JPG', title: 'Hair Oil \u2022 100ml', description: ' Control hair fall |Reduce dandruff |No heating applied \n11 different types of herbs naturally infused by cold pressed method in COIO Cold Pressed Coconut Oil. \n✅ Organic \n✅ Natural \n✅ Vegan \n❌ Chemicals \n❌ Preservatives \n❌ Artificial additives', dataName: 'Oils' },
-    { imgSrc: 'assets/images/oils/o2.jpg', title: 'Cold Pressed Coconut Oil \u2022 200ml', description: 'Cold pressed |No preservatives added |All purpose oil| Made from a special Banavali species of Coconut. \n First by Segregation of best coconuts.\n Sun Drying for high oil extraction.\n Coconuts are then put in Cold press machine to extract best water like looking oil.', dataName: 'Oils' },
-    { imgSrc: 'assets/images/oils/o3.jpg', title: 'Cold Pressed Coconut Oil \u2022 500ml', description: 'Cold pressed |No preservatives added |All purpose oil| Made from a special Banavali species of Coconut. \n First by Segregation of best coconuts. \n Sun Drying for high oil extraction.\n Coconuts are then put in Cold press machine to extract best water like looking oil.', dataName: 'Oils' },
-    { imgSrc: 'assets/images/lamps/l4.jpg', title: 'Coconut Shell Lamp Hamper', description: 'Perfect for Romantic Dinner | Dim-light Relaxation | Gifting | Unique Festival Decoration\n✅ Organic\n✅ Eco-Friendly\n✅ Sustainable  \n❌ Artificial Chemicals', dataName: 'Lamps' },
-    { imgSrc: 'assets/images/lamps/Coconut Bowls.jpg', title: 'Handcrafted Coconut bowl (200ml/ 400ml)', description: 'Perfect for Gifting | Gifting | Unique Festival Decoration\n✅ Organic\n✅ Eco-Friendly\n✅ Sustainable  \n❌ Artificial Chemicals', dataName: 'Lamps' },
+  readonly currencySymbol = ORDER_CONFIG.currencySymbol;
+  readonly totalCount$ = this.cartService.totalCount$;
+  readonly totalAmount$ = this.cartService.totalAmount$;
 
+  activeFilter: string = 'all';
+
+  // Update `price` values (in INR) below to match your actual catalog pricing.
+  cards: Product[] = [
+    {
+      id: 'evaraa-breeze-50ml',
+      imgSrc: 'assets/images/evaraa/breeze.png',
+      title: 'Breeze • 50ml Eau De Parfum',
+      description: 'A fresh and aromatic composition blending marine coolness with herbs and woods.\nTop: Sea Water, Lavender, Mint, Green Notes, Rosemary, Calone, Coriander\nMiddle: Sandalwood, Neroli, Geranium, Jasmine\nBase: Musk, Oakmoss, Cedar, Tobacco, Ambergris\nAccord: Fresh • Citrus • Aquatic • Ozonic',
+      dataName: 'Fresh',
+      price: 799
+    },
+    {
+      id: 'evaraa-nomad-50ml',
+      imgSrc: 'assets/images/evaraa/nomad.png',
+      title: 'Nomad • 50ml Eau De Parfum',
+      description: 'An energetic blend of fresh citrus, warm spices and refined aromatic woods.\nTop: Calabrian Bergamot, Pepper\nMiddle: Sichuan Pepper, Lavender, Pink Pepper, Vetiver, Patchouli, Geranium, Elemi\nBase: Ambroxan, Cedar, Labdanum\nAccord: Fresh • Citrus • Aquatic • Ozonic',
+      dataName: 'Fresh',
+      price: 799
+    },
+    {
+      id: 'evaraa-sense-50ml',
+      imgSrc: 'assets/images/evaraa/sense.png',
+      title: 'Sense • 50ml Eau De Parfum',
+      description: 'Crisp fruits, watery accords, warm spice and musky driftwood finish.\nTop: Apple, Bergamot, Lemon, Cinnamon\nMiddle: Watery Notes, Plum, Orange Blossom, Cardamom\nBase: Ambergris, Musk, Patchouli, Driftwood\nAccord: Fresh • Citrus • Aquatic • Ozonic',
+      dataName: 'Fresh',
+      price: 799
+    },
+    {
+      id: 'evaraa-belle-50ml',
+      imgSrc: 'assets/images/evaraa/belle.png',
+      title: 'Belle • 50ml Eau De Parfum',
+      description: 'A rich and elegant white floral fragrance capturing timeless femininity.\nTop: Jasmine\nMiddle: Tuberose\nBase: Rangoon Creeper\nAccord: Floral • Fruity • Musky • Powdery',
+      dataName: 'Floral',
+      price: 799
+    },
+    {
+      id: 'evaraa-allure-50ml',
+      imgSrc: 'assets/images/evaraa/allure.png',
+      title: 'Allure • 50ml Eau De Parfum',
+      description: 'Vibrant pear & citrus opening into white florals and sensual bourbon vanilla.\nTop: Pear, Tangerine, Bergamot\nMiddle: Orange Blossom, Neroli Essence, Neroli, Jasmine Sambac\nBase: Bourbon Vanilla, Amber, White Musk, Benzoin\nAccord: Floral • Fruity • Musky • Powdery',
+      dataName: 'Floral',
+      price: 799
+    },
+    {
+      id: 'evaraa-aura-50ml',
+      imgSrc: 'assets/images/evaraa/aura.png',
+      title: 'Aura • 50ml Eau De Parfum',
+      description: 'Luminous white blooms resting on a warm, creamy vanilla and cedarwood base.\nTop: Orange Blossom, Bergamot\nMiddle: Tuberose, Indian Jasmine\nBase: Madagascar Vanilla, White Musk, Virginian Cedar\nAccord: Floral • Fruity • Musky • Powdery',
+      dataName: 'Floral',
+      price: 799
+    },
+    {
+      id: 'evaraa-icon-50ml',
+      imgSrc: 'assets/images/evaraa/icon.png',
+      title: 'Icon • 50ml Eau De Parfum',
+      description: 'A charismatic blend of aromatic spices, smoky tobacco and rich sandalwood.\nTop: Lavender, Cardamom, Bergamot, Artemisia\nMiddle: Tobacco, Cinnamon, Cedar, Iris\nBase: Vanilla, Musk, Sandalwood, Amber\nAccord: Woody • Smoky • Amber • Earthy',
+      dataName: 'Woody',
+      price: 799
+    },
+    {
+      id: 'evaraa-wanted-50ml',
+      imgSrc: 'assets/images/evaraa/wanted.png',
+      title: 'Wanted • 50ml Eau De Parfum',
+      description: 'A bold and addictive composition of spicy ginger warmth, rich woods and smooth vanilla.\nTop: Ginger\nMiddle: Woody Notes\nBase: Bourbon Vanilla\nAccord: Woody • Smoky • Amber • Earthy',
+      dataName: 'Woody',
+      price: 799
+    },
+    {
+      id: 'evaraa-noir-50ml',
+      imgSrc: 'assets/images/evaraa/noir.png',
+      title: 'Noir • 50ml Eau De Parfum',
+      description: 'Rich and sophisticated leather balanced with saffron spice, olibanum and deep amber.\nTop: Raspberry, Saffron, Thyme\nMiddle: Olibanum, Jasmine\nBase: Leather, Suede, Woody Notes, Amber\nAccord: Woody • Smoky • Amber • Earthy',
+      dataName: 'Woody',
+      price: 849
+    },
+    {
+      id: 'evaraa-combo-01',
+      imgSrc: 'assets/images/evaraa/combo-box.png',
+      title: 'Combo Set 01 • 3 x 20ml EDP',
+      description: 'A curated gift trio featuring Wanted (Woody), Nomad (Fresh) & Allure (Floral).\nInside: 3 x 20ml Eau De Parfum in THE EVARAA signature keepsake box.',
+      dataName: 'Combo',
+      price: 899
+    },
+    {
+      id: 'evaraa-combo-02',
+      imgSrc: 'assets/images/evaraa/combo-box.png',
+      title: 'Combo Set 02 • 3 x 20ml EDP',
+      description: 'A curated gift trio featuring Noir (Woody), Breeze (Fresh) & Aura (Floral).\nInside: 3 x 20ml Eau De Parfum in THE EVARAA signature keepsake box.',
+      dataName: 'Combo',
+      price: 899
+    },
+    {
+      id: 'evaraa-combo-03',
+      imgSrc: 'assets/images/evaraa/combo-box.png',
+      title: 'Combo Set 03 • 3 x 20ml EDP',
+      description: 'A curated gift trio featuring Icon (Woody), Sense (Fresh) & Belle (Floral).\nInside: 3 x 20ml Eau De Parfum in THE EVARAA signature keepsake box.',
+      dataName: 'Combo',
+      price: 899
+    }
   ];
 
-  setFilter(filter: string) {
+  constructor(private readonly cartService: CartService) {}
+
+  ngOnInit(): void {
+    this.ScrollToTop();
+    const filter: string | null = sessionStorage.getItem('filter');
+    this.activeFilter = filter ? filter : 'all';
+  }
+
+  ScrollToTop(): void {
+    window.scrollTo({
+      top: 0,
+      behavior: 'smooth'
+    });
+  }
+
+  setFilter(filter: string): void {
     this.activeFilter = filter;
   }
 
-  shouldShow(card: any) {
+  shouldShow(card: Product): boolean {
     return this.activeFilter === 'all' || card.dataName === this.activeFilter;
   }
-  newArray:any=[];
-  chunkArray(array: any[], size: number): any[][] {
-    const filteredArray = this.activeFilter !== 'all' ? this.cards.filter(e => e.dataName === this.activeFilter) : this.cards;
-    const chunkedArray: any[][] = [];
-    for (let i = 0; i < filteredArray.length; i += size) {
-      chunkedArray.push(filteredArray.slice(i, i + size));
-    }
-    return chunkedArray;
+
+  get filteredCards(): Product[] {
+    return this.activeFilter !== 'all'
+      ? this.cards.filter(e => e.dataName === this.activeFilter)
+      : this.cards;
   }
-  order(product:string){
-    var url='https://wa.me/919108283427?text=';
-    url+=encodeURIComponent('Hey, I am interested in buying '+product);
-    window.location.href=url;
+
+  addToCart(product: Product): void {
+    this.cartService.addItem(product, 1);
+  }
+
+  increment(productId: string): void {
+    this.cartService.increment(productId);
+  }
+
+  decrement(productId: string): void {
+    this.cartService.decrement(productId);
+  }
+
+  getQuantity(productId: string): number {
+    return this.cartService.getQuantity(productId);
+  }
+
+  openCart(): void {
+    this.cartService.openCart();
   }
 }

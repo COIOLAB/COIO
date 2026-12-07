@@ -12,23 +12,23 @@ export class ReviewListComponent {
   }
   reviewList:review[]=[
     {
-      name:'RajShree',
-      review:'MUST BUY!! Cold pressed coconut oil is of premium quality. I have been using for my baby (oil massage). It is 100% genuine, natural & toxic free unlike other packed oils. Soap is very aromatic with all natural ingredients.\nI will highly recommend to purchase this products.',
+      name:'Rhea',
+      review:'Noir has become my signature evening fragrance! The leather, saffron, and warm amber dry-down lasts effortlessly all night and feels truly luxurious.',
       rating:5
     },
     {
-      name:'Ajit',
-      review:'Coio Pure Coconut Oil has been a game-changer for me! Its quality and purity are unmatched, and I \'m thrilled to see it showcased at the mesh exhibition in Dadar. Kudos to the brand for their commitment to excellence!\nThank you so much...🙏😌',
+      name:'Aarav',
+      review:'Breeze is crisp, refreshing, and perfect for humid Mumbai days. Love the clean marine opening and smooth sandalwood finish.',
       rating:5
     },
     {
-      name:'Dr. Amola',
-      review:'I have tried a lot of coconut hair oils but lio has been my go to hair oil ever since i have used it. Have noticed a considerable change in the texture of my hair. Also since its pure it can be used for cooking purposes also. Kudos to the owners.. they have come up with a good quality hair oil. All the best to team lio!!',
+      name:'Dr. Ananya',
+      review:'Ordered the Combo Set 02 (Noir, Breeze, Aura) for gifting and kept one for myself. Gorgeous packaging and balanced European oils that hold their aura.',
       rating:5
     },
     {
-      name:'Daksha',
-      review:'One the best pure cold pressed coconut oil. It\'s good.for cooking as well as you are not left with the strong coconut oil smell.\nAlso, you can use for hair, scalp & skin oiling.\n\nIt\'s a 3 in 1 oil...definitely worth a try!!',
+      name:'Devansh',
+      review:'Icon and Wanted punch far above their price point. Smooth cedar, bourbon vanilla, and warm spices without being overpowering.',
       rating:5
     }
   ]

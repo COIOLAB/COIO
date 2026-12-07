@@ -129,14 +129,14 @@ sup {
 }
 
 a {
-	color: #01b3a7;
+	color: #b5863d;
 	text-decoration: none;
 	background-color: transparent;
 	-webkit-text-decoration-skip: objects;
 }
 
 a:hover {
-	color: #016760;
+	color: #755320;
 	text-decoration: underline;
 }
 
@@ -2180,12 +2180,12 @@ fieldset:disabled a.btn {
 
 .btn-link {
 	font-weight: 400;
-	color: #01b3a7;
+	color: #b5863d;
 	background-color: transparent;
 }
 
 .btn-link:hover {
-	color: #016760;
+	color: #755320;
 	text-decoration: underline;
 	background-color: transparent;
 	border-color: transparent;
@@ -3954,7 +3954,7 @@ input[type="button"].btn-block {
 
 .page-link:hover {
 	z-index: 2;
-	color: #50ba87;
+	color: #162e44;
 	text-decoration: none;
 	background-color: transparent;
 	border-color: transparent;
@@ -3983,7 +3983,7 @@ input[type="button"].btn-block {
 
 .page-item.active .page-link {
 	z-index: 1;
-	color: #50ba87;
+	color: #162e44;
 	background-color: transparent;
 	border-color: transparent;
 }
@@ -4666,7 +4666,7 @@ button.close {
 	width: 1rem;
 	margin-left: -0.5rem;
 	content: "";
-	border-bottom: 1px solid #f7f7f7;
+	border-bottom: 1px solid #fcf5f2;
 }
 
 .bs-popover-left, .bs-popover-auto[x-placement^="left"] {
@@ -4703,7 +4703,7 @@ button.close {
 	margin-bottom: 0;
 	font-size: 1rem;
 	color: inherit;
-	background-color: #f7f7f7;
+	background-color: #fcf5f2;
 	border-bottom: 1px solid #ebebeb;
 	border-top-left-radius: calc(0.3rem - 1px);
 	border-top-right-radius: calc(0.3rem - 1px);

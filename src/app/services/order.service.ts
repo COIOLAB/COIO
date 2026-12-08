@@ -71,44 +71,23 @@ export class OrderService {
       `*Total Amount:* ${ORDER_CONFIG.currencySymbol}${order.totalAmount}`
     );
 
-    const encodedText = encodeURIComponent(lines.join('\n'));
-    return `https://wa.me/${ORDER_CONFIG.whatsappNumber}?text=${encodedText}`;
+    return `https://wa.me/${ORDER_CONFIG.whatsappNumber}?text=${encodeURIComponent(lines.join('\n'))}`;
   }
 
   async submitOrder(items: CartItem[], customer: CustomerDetails): Promise<OrderSubmissionResult> {
     const order = this.buildOrderPayload(items, customer);
     const whatsappUrl = this.buildWhatsAppUrl(order);
-    const webhookUrl = ORDER_CONFIG.googleSheetsWebhookUrl.trim();
 
-    let sheetLogged = false;
-    let sheetError: string | undefined;
-
-    if (webhookUrl) {
-      try {
-        // Use text/plain + no-cors so Google Apps Script Web App accepts POST without a CORS preflight failure.
-        await fetch(webhookUrl, {
-          method: 'POST',
-          mode: 'no-cors',
-          keepalive: true,
-          headers: {
-            'Content-Type': 'text/plain;charset=utf-8'
-          },
-          body: JSON.stringify(order)
-        });
-        sheetLogged = true;
-      } catch (err) {
-        sheetError = err instanceof Error ? err.message : 'Failed to reach Google Sheets webhook';
-      }
-    }
-
+    // No browser-side webhook call: public frontend code cannot keep a secret,
+    // and a public Apps Script URL can be spammed or fed fabricated orders.
     this.openWhatsApp(whatsappUrl);
 
     return {
       order,
       whatsappUrl,
-      sheetConfigured: Boolean(webhookUrl),
-      sheetLogged,
-      sheetError
+      sheetConfigured: false,
+      sheetLogged: false,
+      sheetError: 'Automatic order logging is disabled until a secured backend is configured.'
     };
   }
 

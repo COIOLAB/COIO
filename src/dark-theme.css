@@ -1,55 +1,75 @@
-/* EVARAA premium dark theme — charcoal surfaces with warm gold accents */
+/* EVARAA premium dark theme — global overrides for Angular components and inline light styles */
 :root {
   color-scheme: dark;
-  --dark-bg: #11110f;
-  --dark-surface: #1b1a17;
-  --dark-raised: #24221e;
-  --dark-border: #39352d;
-  --dark-text: #eee9df;
-  --dark-muted: #b8afa0;
-  --dark-gold: #c6a36a;
+  --evaraa-bg: #11110f;
+  --evaraa-surface: #1b1a17;
+  --evaraa-raised: #24221e;
+  --evaraa-border: #39352d;
+  --evaraa-text: #eee9df;
+  --evaraa-muted: #b8afa0;
+  --evaraa-gold: #c6a36a;
 }
-html, body {
-  background: var(--dark-bg) !important;
-  color: var(--dark-text) !important;
+
+/* Set the page and Angular host surfaces */
+html, body, app-root {
+  min-height: 100%;
+  background: var(--evaraa-bg) !important;
+  color: var(--evaraa-text) !important;
 }
-body, p, span, li, label, small, strong, em, td, th, div {
-  color: inherit;
+body, app-root, app-root * {
+  color: var(--evaraa-text);
 }
-h1, h2, h3, h4, h5, h6, [class*="heading-"] {
-  color: var(--dark-text) !important;
+
+/* Override common light backgrounds/classes and inline styles without touching images */
+app-root :is(header, nav, footer, main, section, article, aside, .navbar, .nav,
+  .rd-navbar, .rd-navbar-nav-wrap, .container, .row, .card, .panel, .well,
+  .modal-content, .dropdown-menu, .popover, .product, .product-item,
+  .shopping-cart, .cart, .checkout, .content, .page, .section,
+  [class*="bg-white"], [class*="bg-light"], [class*="background-light"],
+  [style*="background-color: white"], [style*="background-color:#fff"],
+  [style*="background-color: #fff"], [style*="background: white"],
+  [style*="background: #fff"], [style*="background-color: rgb(255"],
+  [style*="background-color: #f"], [style*="background: #f"]) {
+  background-color: var(--evaraa-surface) !important;
+  background-image: none;
 }
-a, a:focus, a:active { color: var(--dark-gold); }
-a:hover { color: #e1c18a !important; }
-header, footer, nav, .navbar, .rd-navbar, .section, .page, .main,
-.container, .row, [class*="bg-white"], [class*="bg-light"] {
-  background-color: transparent;
+
+/* Keep hero/banner images and image-based product presentation intact */
+app-root img, app-root picture, app-root video, app-root canvas,
+app-root [class*="banner"], app-root [class*="slider"],
+app-root [class*="carousel"], app-root [class*="hero"] {
+  background-color: transparent !important;
 }
-header, .navbar, .rd-navbar, .rd-navbar-nav-wrap {
-  background-color: var(--dark-surface) !important;
+app-root h1, app-root h2, app-root h3, app-root h4, app-root h5, app-root h6,
+app-root p, app-root span, app-root li, app-root label, app-root small,
+app-root strong, app-root em, app-root td, app-root th {
+  color: var(--evaraa-text) !important;
 }
-.card, .panel, .well, .modal-content, .dropdown-menu, .popover,
-.product, .product-item, .shopping-cart, .cart, .checkout,
-.form-control, input, textarea, select {
-  background-color: var(--dark-surface) !important;
-  color: var(--dark-text) !important;
-  border-color: var(--dark-border) !important;
+app-root a, app-root a:focus, app-root a:active {
+  color: var(--evaraa-gold) !important;
 }
-.card, .panel, .product-item, .modal-content {
-  box-shadow: 0 8px 28px rgba(0,0,0,.22);
+app-root a:hover { color: #e1c18a !important; }
+app-root input, app-root textarea, app-root select, app-root option,
+app-root .form-control {
+  background: var(--evaraa-raised) !important;
+  color: var(--evaraa-text) !important;
+  border-color: var(--evaraa-border) !important;
 }
-button, .btn, input[type="submit"], input[type="button"] {
-  background-color: var(--dark-raised);
-  color: var(--dark-text);
-  border-color: var(--dark-border);
+app-root ::placeholder { color: #958c7d !important; opacity: 1; }
+app-root button, app-root .btn, app-root input[type="submit"],
+app-root input[type="button"] {
+  background-color: var(--evaraa-raised);
+  color: var(--evaraa-text) !important;
+  border-color: var(--evaraa-border) !important;
 }
-.btn-primary, .button-primary, .btn-gold {
-  background: var(--dark-gold) !important;
+app-root .btn-primary, app-root .button-primary, app-root .btn-gold {
+  background: var(--evaraa-gold) !important;
   color: #17140f !important;
-  border-color: var(--dark-gold) !important;
+  border-color: var(--evaraa-gold) !important;
 }
-hr, .divider, .border, [class*="border-"] { border-color: var(--dark-border) !important; }
-::placeholder { color: #958c7d !important; opacity: 1; }
-table, tr, td, th { background-color: transparent; border-color: var(--dark-border) !important; }
-.dropdown-menu a:hover, .nav-link:hover { background: var(--dark-raised) !important; }
-img { background-color: transparent; }
+app-root hr, app-root table, app-root tr, app-root td, app-root th {
+  border-color: var(--evaraa-border) !important;
+}
+app-root .dropdown-menu a:hover, app-root .nav-link:hover {
+  background: var(--evaraa-raised) !important;
+}

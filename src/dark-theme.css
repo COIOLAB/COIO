@@ -1,0 +1,55 @@
+/* EVARAA premium dark theme — charcoal surfaces with warm gold accents */
+:root {
+  color-scheme: dark;
+  --dark-bg: #11110f;
+  --dark-surface: #1b1a17;
+  --dark-raised: #24221e;
+  --dark-border: #39352d;
+  --dark-text: #eee9df;
+  --dark-muted: #b8afa0;
+  --dark-gold: #c6a36a;
+}
+html, body {
+  background: var(--dark-bg) !important;
+  color: var(--dark-text) !important;
+}
+body, p, span, li, label, small, strong, em, td, th, div {
+  color: inherit;
+}
+h1, h2, h3, h4, h5, h6, [class*="heading-"] {
+  color: var(--dark-text) !important;
+}
+a, a:focus, a:active { color: var(--dark-gold); }
+a:hover { color: #e1c18a !important; }
+header, footer, nav, .navbar, .rd-navbar, .section, .page, .main,
+.container, .row, [class*="bg-white"], [class*="bg-light"] {
+  background-color: transparent;
+}
+header, .navbar, .rd-navbar, .rd-navbar-nav-wrap {
+  background-color: var(--dark-surface) !important;
+}
+.card, .panel, .well, .modal-content, .dropdown-menu, .popover,
+.product, .product-item, .shopping-cart, .cart, .checkout,
+.form-control, input, textarea, select {
+  background-color: var(--dark-surface) !important;
+  color: var(--dark-text) !important;
+  border-color: var(--dark-border) !important;
+}
+.card, .panel, .product-item, .modal-content {
+  box-shadow: 0 8px 28px rgba(0,0,0,.22);
+}
+button, .btn, input[type="submit"], input[type="button"] {
+  background-color: var(--dark-raised);
+  color: var(--dark-text);
+  border-color: var(--dark-border);
+}
+.btn-primary, .button-primary, .btn-gold {
+  background: var(--dark-gold) !important;
+  color: #17140f !important;
+  border-color: var(--dark-gold) !important;
+}
+hr, .divider, .border, [class*="border-"] { border-color: var(--dark-border) !important; }
+::placeholder { color: #958c7d !important; opacity: 1; }
+table, tr, td, th { background-color: transparent; border-color: var(--dark-border) !important; }
+.dropdown-menu a:hover, .nav-link:hover { background: var(--dark-raised) !important; }
+img { background-color: transparent; }

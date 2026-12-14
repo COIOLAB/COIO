@@ -1,4 +1,4 @@
-/* EVARAA premium dark theme — global overrides for Angular components and inline light styles */
+/* EVARAA dark theme: warm charcoal surfaces with restrained champagne accents. */
 :root {
   color-scheme: dark;
   --evaraa-bg: #11110f;
@@ -8,68 +8,137 @@
   --evaraa-text: #eee9df;
   --evaraa-muted: #b8afa0;
   --evaraa-gold: #c6a36a;
+  --evaraa-gold-hover: #e1c18a;
 }
 
-/* Set the page and Angular host surfaces */
-html, body, app-root {
+html,
+body,
+app-root {
   min-height: 100%;
   background: var(--evaraa-bg) !important;
   color: var(--evaraa-text) !important;
 }
-body, app-root, app-root * {
+
+body,
+app-root {
   color: var(--evaraa-text);
 }
 
-/* Override common light backgrounds/classes and inline styles without touching images */
-app-root :is(header, nav, footer, main, section, article, aside, .navbar, .nav,
-  .rd-navbar, .rd-navbar-nav-wrap, .container, .row, .card, .panel, .well,
-  .modal-content, .dropdown-menu, .popover, .product, .product-item,
-  .shopping-cart, .cart, .checkout, .content, .page, .section,
+/* Give all application copy a readable light default, including component-specific elements. */
+app-root *,
+app-root *::before,
+app-root *::after {
+  color: var(--evaraa-text) !important;
+}
+
+/* Recolor light panels while leaving layout wrappers and photography alone. */
+app-root :is(
+  header, nav, footer, main, section, article, aside,
+  .navbar, .nav, .rd-navbar, .rd-navbar-nav-wrap,
+  .card, .panel, .well, .modal-content, .dropdown-menu, .popover,
+  .product, .product-item, .shopping-cart, .cart, .checkout,
+  .cart-drawer, .cart-header, .cart-item, .cart-summary,
+  .product-qty-stepper, .qty-btn, .cart-drawer .cart-item,
+  .content, .page, .section,
   [class*="bg-white"], [class*="bg-light"], [class*="background-light"],
   [style*="background-color: white"], [style*="background-color:#fff"],
   [style*="background-color: #fff"], [style*="background: white"],
   [style*="background: #fff"], [style*="background-color: rgb(255"],
-  [style*="background-color: #f"], [style*="background: #f"]) {
+  [style*="background-color: #f"], [style*="background: #f"]
+) {
   background-color: var(--evaraa-surface) !important;
-  background-image: none;
+  color: var(--evaraa-text);
 }
 
-/* Keep hero/banner images and image-based product presentation intact */
-app-root img, app-root picture, app-root video, app-root canvas,
-app-root [class*="banner"], app-root [class*="slider"],
-app-root [class*="carousel"], app-root [class*="hero"] {
+/* Preserve hero, product and editorial imagery. */
+app-root img,
+app-root picture,
+app-root video,
+app-root canvas,
+app-root [class*="banner"],
+app-root [class*="slider"],
+app-root [class*="carousel"],
+app-root [class*="hero"] {
   background-color: transparent !important;
 }
-app-root h1, app-root h2, app-root h3, app-root h4, app-root h5, app-root h6,
-app-root p, app-root span, app-root li, app-root label, app-root small,
-app-root strong, app-root em, app-root td, app-root th {
-  color: var(--evaraa-text) !important;
-}
-app-root a, app-root a:focus, app-root a:active {
+
+app-root a,
+app-root a:focus,
+app-root a:active {
   color: var(--evaraa-gold) !important;
 }
-app-root a:hover { color: #e1c18a !important; }
-app-root input, app-root textarea, app-root select, app-root option,
-app-root .form-control {
-  background: var(--evaraa-raised) !important;
+
+app-root a:hover {
+  color: var(--evaraa-gold-hover) !important;
+}
+
+app-root .evaraa-navbar .nav-link:hover {
+  color: var(--evaraa-gold-hover) !important;
+}
+
+app-root :is(
+  .cart-title, .cart-item-title, .cart-item-unit-price, .cart-item-subtotal,
+  .checkout-heading, .stepper-val, .cart-drawer .btn-close-cart
+) {
   color: var(--evaraa-text) !important;
+}
+
+app-root :is(.cart-drawer .cart-item, .cart-summary, .cart-header, .qty-btn) {
   border-color: var(--evaraa-border) !important;
 }
-app-root ::placeholder { color: #958c7d !important; opacity: 1; }
-app-root button, app-root .btn, app-root input[type="submit"],
-app-root input[type="button"] {
-  background-color: var(--evaraa-raised);
-  color: var(--evaraa-text) !important;
-  border-color: var(--evaraa-border) !important;
-}
-app-root .btn-primary, app-root .button-primary, app-root .btn-gold {
+
+app-root .cart-drawer .btn-evaraa,
+app-root .floating-cart-inner {
   background: var(--evaraa-gold) !important;
   color: #17140f !important;
   border-color: var(--evaraa-gold) !important;
 }
-app-root hr, app-root table, app-root tr, app-root td, app-root th {
+
+app-root :is(.btn-primary, .button-primary, .btn-gold, .cart-drawer .btn-evaraa, .floating-cart-inner),
+app-root :is(.btn-primary, .button-primary, .btn-gold, .cart-drawer .btn-evaraa, .floating-cart-inner) * {
+  color: #17140f !important;
+}
+
+app-root :is(input, textarea, select, option, .form-control) {
+  background: var(--evaraa-raised) !important;
+  color: var(--evaraa-text) !important;
   border-color: var(--evaraa-border) !important;
 }
-app-root .dropdown-menu a:hover, app-root .nav-link:hover {
+
+app-root ::placeholder {
+  color: var(--evaraa-muted) !important;
+  opacity: 1;
+}
+
+app-root :is(button, .btn, input[type="submit"], input[type="button"]) {
+  background-color: var(--evaraa-raised);
+  color: var(--evaraa-text) !important;
+  border-color: var(--evaraa-border) !important;
+}
+
+app-root :is(.btn-primary, .button-primary, .btn-gold) {
+  background: var(--evaraa-gold) !important;
+  color: #17140f !important;
+  border-color: var(--evaraa-gold) !important;
+}
+
+app-root #filter-buttons button.active,
+app-root .size-pill.active {
+  background: var(--evaraa-gold) !important;
+  color: #17140f !important;
+  border-color: var(--evaraa-gold) !important;
+  font-weight: 700;
+}
+
+app-root :is(hr, table, tr, td, th) {
+  border-color: var(--evaraa-border) !important;
+}
+
+app-root :is(.dropdown-menu a:hover, .nav-link:hover) {
   background: var(--evaraa-raised) !important;
+}
+
+app-root :focus-visible {
+  outline: 2px solid var(--evaraa-gold) !important;
+  outline-offset: 2px;
 }

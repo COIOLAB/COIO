@@ -25,7 +25,7 @@ if (!process.env.GOOGLE_APPLICATION_CREDENTIALS) {
 }
 
 initializeApp({ credential: applicationDefault(), projectId });
-const db = getFirestore();
+const db = getFirestore('default');
 const catalogPath = path.join(__dirname, '..', 'firebase', 'products.seed.json');
 const products = JSON.parse(fs.readFileSync(catalogPath, 'utf8'));
 

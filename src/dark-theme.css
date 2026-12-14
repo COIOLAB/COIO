@@ -32,8 +32,7 @@ app-root *::after {
 }
 
 /* Recolor light panels while leaving layout wrappers and photography alone. */
-app-root :is(
-  header, nav, footer, main, section, article, aside,
+app-root :is(header, nav, footer, main, section, article, aside,
   .navbar, .nav, .rd-navbar, .rd-navbar-nav-wrap,
   .card, .panel, .well, .modal-content, .dropdown-menu, .popover,
   .product, .product-item, .shopping-cart, .cart, .checkout,
@@ -44,8 +43,7 @@ app-root :is(
   [style*="background-color: white"], [style*="background-color:#fff"],
   [style*="background-color: #fff"], [style*="background: white"],
   [style*="background: #fff"], [style*="background-color: rgb(255"],
-  [style*="background-color: #f"], [style*="background: #f"]
-) {
+  [style*="background-color: #f"], [style*="background: #f"]) {
   background-color: var(--evaraa-surface) !important;
   color: var(--evaraa-text);
 }
@@ -76,10 +74,8 @@ app-root .evaraa-navbar .nav-link:hover {
   color: var(--evaraa-gold-hover) !important;
 }
 
-app-root :is(
-  .cart-title, .cart-item-title, .cart-item-unit-price, .cart-item-subtotal,
-  .checkout-heading, .stepper-val, .cart-drawer .btn-close-cart
-) {
+app-root :is(.cart-title, .cart-item-title, .cart-item-unit-price, .cart-item-subtotal,
+  .checkout-heading, .stepper-val, .cart-drawer .btn-close-cart) {
   color: var(--evaraa-text) !important;
 }
 
@@ -97,6 +93,17 @@ app-root .floating-cart-inner {
 app-root :is(.btn-primary, .button-primary, .btn-gold, .cart-drawer .btn-evaraa, .floating-cart-inner),
 app-root :is(.btn-primary, .button-primary, .btn-gold, .cart-drawer .btn-evaraa, .floating-cart-inner) * {
   color: #17140f !important;
+}
+
+app-root .floating-cart-inner :is(button, .btn) {
+  background-color: var(--evaraa-bg) !important;
+  color: var(--evaraa-text) !important;
+  border: 1px solid #7c766d !important;
+}
+
+app-root .floating-cart-inner :is(button, .btn):hover {
+  background-color: var(--evaraa-raised) !important;
+  color: var(--evaraa-gold-hover) !important;
 }
 
 app-root :is(input, textarea, select, option, .form-control) {

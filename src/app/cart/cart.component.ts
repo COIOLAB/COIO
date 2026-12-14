@@ -4,6 +4,7 @@ import { ORDER_CONFIG } from '../config/order.config';
 import { CartItem, CustomerDetails, OrderSubmissionResult } from '../models/cart.model';
 import { CartService } from '../services/cart.service';
 import { OrderService } from '../services/order.service';
+import { PhoneOtpService } from '../services/phone-otp.service';
 
 @Component({
   selector: 'app-cart',
@@ -25,12 +26,18 @@ export class CartComponent {
   };
 
   isSubmitting = false;
+  otpSent = false;
+  phoneVerified = false;
+  otpCode = '';
+  isSendingOtp = false;
+  isVerifyingOtp = false;
   formError = '';
   lastResult: OrderSubmissionResult | null = null;
 
   constructor(
     private readonly cartService: CartService,
     private readonly orderService: OrderService,
+    private readonly phoneOtpService: PhoneOtpService,
     private readonly router: Router
   ) {}
 
@@ -63,6 +70,47 @@ export class CartComponent {
   clearCart(): void {
     this.cartService.clearCart();
     this.formError = '';
+    this.resetPhoneVerification();
+  }
+
+  onPhoneChanged(): void {
+    this.resetPhoneVerification();
+  }
+
+  private resetPhoneVerification(): void {
+    this.otpSent = false;
+    this.phoneVerified = false;
+    this.otpCode = '';
+    this.phoneOtpService.clearRecaptcha();
+  }
+
+  async sendPhoneOtp(): Promise<void> {
+    if (this.isSendingOtp || this.phoneVerified) return;
+    this.formError = '';
+    this.isSendingOtp = true;
+    try {
+      await this.phoneOtpService.sendOtp(this.customer.phone);
+      this.otpSent = true;
+    } catch (error) {
+      this.formError = error instanceof Error ? error.message : 'Could not send OTP. Check the phone number and try again.';
+    } finally {
+      this.isSendingOtp = false;
+    }
+  }
+
+  async verifyPhoneOtp(): Promise<void> {
+    if (this.isVerifyingOtp || !this.otpSent) return;
+    this.formError = '';
+    this.isVerifyingOtp = true;
+    try {
+      await this.phoneOtpService.verifyOtp(this.otpCode);
+      this.phoneVerified = true;
+      this.formError = '';
+    } catch (error) {
+      this.formError = error instanceof Error ? error.message : 'OTP verification failed. Please check the code.';
+    } finally {
+      this.isVerifyingOtp = false;
+    }
   }
 
   startNewOrder(): void {
@@ -93,6 +141,11 @@ export class CartComponent {
     const digitsOnly = phone.replace(/\D/g, '');
     if (digitsOnly.length < 10) {
       this.formError = 'Please enter a valid 10-digit phone or WhatsApp number.';
+      return;
+    }
+
+    if (!this.phoneVerified) {
+      this.formError = 'Please verify your mobile number with OTP before placing the order.';
       return;
     }
 

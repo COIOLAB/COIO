@@ -3245,7 +3245,7 @@ hr {
 
 .button-secondary.button-pipaluk::before,
 .button-secondary.button-pipaluk:focus::before {
-	background: #b5863d;
+	background: #b5863d24;
 	border-color: #151515;
 }
 

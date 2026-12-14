@@ -58,8 +58,8 @@
   padding: 0 0 2px 0;
   border-radius: 50%;
   border: none;
-  background: rgba(17, 17, 15, 0.65) !important;
-  color: #eee9df !important;
+  background: rgba(22, 46, 68, 0.78) !important;
+  color: #ffffff !important;
   font-size: 18px;
   line-height: 1;
   display: flex;
@@ -109,20 +109,20 @@
   border-radius: 999px;
   font-size: 11px;
   font-weight: 600;
-  background: rgba(17, 17, 15, 0.78);
-  color: var(--evaraa-gold, #c6a36a) !important;
-  border: 1px solid rgba(198, 163, 106, 0.4);
+  background: rgba(255, 255, 255, 0.92);
+  color: #162e44;
+  border: 1px solid #d9c8be;
 }
 
 .product-subtitle {
-  color: var(--evaraa-muted, #b8afa0) !important;
+  color: #6c655d;
   font-size: 12px;
 }
 
 .product-price {
   font-size: 16px;
   font-weight: 700;
-  color: var(--evaraa-gold, #c6a36a) !important;
+  color: #966d2e;
   white-space: nowrap;
 }
 
@@ -137,13 +137,20 @@
   border-radius: 999px;
   font-size: 12px;
   font-weight: 600;
-  border: 1px solid var(--evaraa-border, #39352d);
-  background: transparent;
+  color: #162e44;
+  border: 1px solid #d9c8be;
+  background: #ffffff;
   cursor: pointer;
 }
 
+.size-pill.active {
+  background: #162e44;
+  color: #ffffff;
+  border-color: #162e44;
+}
+
 .card-text {
-  color: var(--evaraa-muted, #b8afa0) !important;
+  color: #5c5852;
   font-size: 13px !important;
   line-height: 1.45;
 }
@@ -194,8 +201,9 @@
   width: 100%;
   max-width: 880px;
   max-height: 92vh;
-  background: var(--evaraa-surface, #1b1a17);
-  border: 1px solid var(--evaraa-border, #39352d);
+  background: #ffffff;
+  color: #162e44;
+  border: 1px solid #eadbd4;
   border-radius: 14px;
   overflow: hidden;
   display: grid;
@@ -218,8 +226,9 @@
   height: 34px;
   padding: 0 0 2px 0;
   border-radius: 50%;
-  border: 1px solid var(--evaraa-border, #39352d);
-  background: rgba(17, 17, 15, 0.8) !important;
+  border: 1px solid #eadbd4;
+  background: rgba(22, 46, 68, 0.85) !important;
+  color: #ffffff !important;
   font-size: 22px;
   line-height: 1;
   display: flex;
@@ -230,7 +239,7 @@
 
 .insta-media-pane {
   position: relative;
-  background: #11110f;
+  background: #fcf5f2;
   min-height: 340px;
   display: flex;
   align-items: center;
@@ -275,7 +284,8 @@
   padding: 0 0 2px 0;
   border-radius: 50%;
   border: none;
-  background: rgba(17, 17, 15, 0.7) !important;
+  background: rgba(22, 46, 68, 0.78) !important;
+  color: #ffffff !important;
   font-size: 22px;
   line-height: 1;
   display: flex;
@@ -301,7 +311,7 @@
   font-size: 11px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--evaraa-gold, #c6a36a) !important;
+  color: #966d2e;
   font-weight: 600;
   margin-bottom: 6px;
 }
@@ -309,11 +319,12 @@
 .insta-title {
   font-size: 24px;
   font-weight: 700;
+  color: #162e44;
 }
 
 .insta-sub,
 .insta-desc {
-  color: var(--evaraa-muted, #b8afa0) !important;
+  color: #5c5852;
   font-size: 14px;
 }
 
@@ -321,7 +332,7 @@
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--evaraa-gold, #c6a36a) !important;
+  color: #966d2e;
   font-weight: 700;
   margin-bottom: 6px;
 }
@@ -336,13 +347,15 @@
   padding: 4px 10px;
   border-radius: 999px;
   font-size: 12px;
-  background: var(--evaraa-raised, #24221e);
-  border: 1px solid var(--evaraa-border, #39352d);
+  color: #162e44;
+  background: #fcf5f2;
+  border: 1px solid #eadbd4;
 }
 
 .notes-pyramid {
-  background: var(--evaraa-raised, #24221e);
-  border: 1px solid var(--evaraa-border, #39352d);
+  background: #fcf5f2;
+  color: #162e44;
+  border: 1px solid #eadbd4;
   border-radius: 8px;
   padding: 10px 12px;
   font-size: 13px;
@@ -354,7 +367,7 @@
 .insta-price {
   font-size: 20px;
   font-weight: 700;
-  color: var(--evaraa-gold, #c6a36a) !important;
+  color: #966d2e;
 }
 
 .floating-cart-bar {

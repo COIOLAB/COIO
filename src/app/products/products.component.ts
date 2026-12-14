@@ -299,13 +299,30 @@ export class ProductsComponent implements OnInit {
     this.ScrollToTop();
     const filter: string | null = sessionStorage.getItem('filter');
     this.activeFilter = filter ? filter : 'all';
-    this.loadFirebaseCatalog();\n    for (const card of this.cards) {
+    this.loadFirebaseCatalog();
+    for (const card of this.cards) {
       this.selectedSizeIndex[card.idBase] = card.sizes.length > 1 ? 1 : 0;
       this.cardSlideIndex[card.idBase] = 0;
     }
   }
 
-  private async loadFirebaseCatalog(): Promise<void> {\n    try {\n      const remoteCards = await this.firebaseService.getCollection<CatalogItem>('products');\n      if (remoteCards.length) {\n        this.cards = remoteCards;\n        for (const card of this.cards) {\n          this.selectedSizeIndex[card.idBase] = card.sizes.length > 1 ? 1 : 0;\n          this.cardSlideIndex[card.idBase] = 0;\n        }\n      }\n    } catch (error) {\n      // Keep the bundled catalog available if Firebase is not configured or offline.\n      console.warn('Firebase catalog unavailable; using local catalog.', error);\n    }\n  }\n\n  @HostListener('document:keydown.escape')
+  private async loadFirebaseCatalog(): Promise<void> {
+    try {
+      const remoteCards = await this.firebaseService.getCollection<CatalogItem>('products');
+      if (remoteCards.length) {
+        this.cards = remoteCards;
+        for (const card of this.cards) {
+          this.selectedSizeIndex[card.idBase] = card.sizes.length > 1 ? 1 : 0;
+          this.cardSlideIndex[card.idBase] = 0;
+        }
+      }
+    } catch (error) {
+      // Keep the bundled catalog available if Firebase is not configured or offline.
+      console.warn('Firebase catalog unavailable; using local catalog.', error);
+    }
+  }
+
+  @HostListener('document:keydown.escape')
   onEscapeKey(): void {
     this.closeModal();
   }

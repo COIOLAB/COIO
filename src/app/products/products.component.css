@@ -55,6 +55,7 @@
   transform: translateY(-50%);
   width: 28px;
   height: 28px;
+  padding: 0 0 2px 0;
   border-radius: 50%;
   border: none;
   background: rgba(17, 17, 15, 0.65) !important;
@@ -215,11 +216,15 @@
   z-index: 5;
   width: 34px;
   height: 34px;
+  padding: 0 0 2px 0;
   border-radius: 50%;
   border: 1px solid var(--evaraa-border, #39352d);
   background: rgba(17, 17, 15, 0.8) !important;
   font-size: 22px;
   line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
 }
 
@@ -267,10 +272,15 @@
   transform: translateY(-50%);
   width: 36px;
   height: 36px;
+  padding: 0 0 2px 0;
   border-radius: 50%;
   border: none;
   background: rgba(17, 17, 15, 0.7) !important;
   font-size: 22px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
 }
 

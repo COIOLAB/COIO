@@ -7,11 +7,13 @@ import {
   OrderPayload,
   OrderSubmissionResult
 } from '../models/cart.model';
+import { FirebaseService } from './firebase.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class OrderService {
+  constructor(private readonly firebaseService: FirebaseService) {}
   buildOrderPayload(items: CartItem[], customer: CustomerDetails): OrderPayload {
     const now = new Date();
     const orderItems: OrderItemPayload[] = items.map(item => ({
@@ -78,16 +80,28 @@ export class OrderService {
     const order = this.buildOrderPayload(items, customer);
     const whatsappUrl = this.buildWhatsAppUrl(order);
 
-    // No browser-side webhook call: public frontend code cannot keep a secret,
-    // and a public Apps Script URL can be spammed or fed fabricated orders.
+    let firebaseLogged = false;
+    let firebaseError: string | undefined;
+
+    try {
+      await this.firebaseService.setDocument('orders', order.orderId, {
+        ...order,
+        status: 'pending'
+      });
+      firebaseLogged = true;
+    } catch (error) {
+      firebaseError = error instanceof Error ? error.message : 'Unable to save order to Firebase.';
+      console.warn('Failed to save order in Firestore:', error);
+    }
+
     this.openWhatsApp(whatsappUrl);
 
     return {
       order,
       whatsappUrl,
-      sheetConfigured: false,
-      sheetLogged: false,
-      sheetError: 'Automatic order logging is disabled until a secured backend is configured.'
+      sheetConfigured: true,
+      sheetLogged: firebaseLogged,
+      sheetError: firebaseError
     };
   }
 

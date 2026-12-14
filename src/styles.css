@@ -10749,6 +10749,8 @@ h5+.list-popular-product {
 	bottom: 2%;
 	color: #ffffff;
 	letter-spacing: normal;
+	background-color: #625134;
+	opacity: 70%;
 }
 
 @media (min-width: 1200px) {

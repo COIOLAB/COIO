@@ -20,9 +20,6 @@ const projectId = process.env.FIREBASE_PROJECT_ID;
 if (!projectId) {
   throw new Error('Set FIREBASE_PROJECT_ID to your Firebase project ID.');
 }
-if (!process.env.GOOGLE_APPLICATION_CREDENTIALS) {
-  throw new Error('Set GOOGLE_APPLICATION_CREDENTIALS to a service-account JSON file outside this repo.');
-}
 
 initializeApp({ credential: applicationDefault(), projectId });
 const db = getFirestore('default');

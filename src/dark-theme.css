@@ -97,7 +97,7 @@ app-root :is(.btn-primary, .button-primary, .btn-gold, .cart-drawer .btn-evaraa,
 
 app-root .floating-cart-inner :is(button, .btn) {
   background-color: var(--evaraa-bg) !important;
-  color: var(--evaraa-text) !important;
+  color: var(--evaraa-gold) !important;
   border: 1px solid #7c766d !important;
 }
 

@@ -3,7 +3,7 @@
 $ErrorActionPreference = "Stop"
 
 $RepoRoot = Split-Path -Parent $PSScriptRoot
-$EnvFile = Join-Path $RepoRoot "C:\Users\shubh\OneDrive\Email attachments\Documents\COIO\COIO\scripts\environmentVar.env"
+$EnvFile = Join-Path $RepoRoot "src/environments/environment.ts"
 $SeedJson = Join-Path $RepoRoot "firebase/products.seed.json"
 $SeedScript = Join-Path $RepoRoot "scripts/seed-firestore-products.cjs"
 

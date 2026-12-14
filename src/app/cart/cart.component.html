@@ -51,7 +51,7 @@
 
       <!-- Empty cart state -->
       <div class="cart-empty" *ngIf="!lastResult && items.length === 0">
-        <p class="mb-3 text-muted">Your cart is currently empty.</p>
+        <p class="mb-3 text-xl-left">Your cart is currently empty.</p>
         <button type="button" class="btn btn-evaraa" (click)="browseProducts()">
           Browse Products
         </button>
@@ -128,7 +128,7 @@
               placeholder="Any custom request or gift note" [(ngModel)]="customer.notes" />
           </div>
 
-          <div class="alert alert-danger py-2 px-3 small mb-2" *ngIf="formError">
+          <div class="alert alert-warning py-2 px-3 small mb-2" *ngIf="formError">
             {{ formError }}
           </div>
 

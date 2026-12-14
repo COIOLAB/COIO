@@ -38,7 +38,7 @@
 .card-slider-wrap {
   position: relative;
   width: 100%;
-  aspect-ratio: 1 / 0.92;
+  aspect-ratio: 900 / 860;
   overflow: hidden;
 }
 

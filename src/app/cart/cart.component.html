@@ -115,7 +115,38 @@
 
           <div class="mb-2">
             <input id="cartCustomerPhone" name="customerPhone" type="tel" class="form-control form-control-sm"
-              placeholder="e.g. 9876543210" [(ngModel)]="customer.phone" required />
+              placeholder="e.g. 9876543210" [(ngModel)]="customer.phone" (ngModelChange)="onPhoneChanged()" required />
+          </div>
+
+          <div class="mb-2">
+            <button type="button" class="btn btn-outline-secondary btn-sm w-100"
+              (click)="sendPhoneOtp()" [disabled]="isSendingOtp || phoneVerified">
+              <span *ngIf="!isSendingOtp && !otpSent && !phoneVerified">Send Phone OTP</span>
+              <span *ngIf="isSendingOtp">Sending OTP...</span>
+              <span *ngIf="otpSent && !phoneVerified">OTP Sent — Send Again</span>
+              <span *ngIf="phoneVerified">Phone Verified ✓</span>
+            </button>
+          </div>
+
+          <div class="mb-2" *ngIf="otpSent && !phoneVerified">
+            <label for="cartPhoneOtp" class="form-label small">Enter the 6-digit SMS OTP</label>
+            <input id="cartPhoneOtp" name="phoneOtp" type="text" inputmode="numeric"
+              autocomplete="one-time-code" maxlength="6" class="form-control form-control-sm"
+              placeholder="6-digit OTP" [(ngModel)]="otpCode" />
+            <button type="button" class="btn btn-outline-secondary btn-sm w-100 mt-2"
+              (click)="verifyPhoneOtp()" [disabled]="isVerifyingOtp || otpCode.length !== 6">
+              <span *ngIf="!isVerifyingOtp">Verify OTP</span>
+              <span *ngIf="isVerifyingOtp">Verifying...</span>
+            </button>
+          </div>
+
+          <div class="mb-3" *ngIf="!phoneVerified">
+            <div id="phone-recaptcha"></div>
+            <small class="text-muted">Complete the Firebase security check to receive your SMS OTP.</small>
+          </div>
+
+          <div class="alert alert-success py-2 px-3 small mb-2" *ngIf="phoneVerified">
+            Mobile number verified. You can place your order.
           </div>
 
           <div class="mb-2">
@@ -132,7 +163,7 @@
             {{ formError }}
           </div>
 
-          <button type="submit" class="btn btn-evaraa w-100" [disabled]="isSubmitting">
+          <button type="submit" class="btn btn-evaraa w-100" [disabled]="isSubmitting || !phoneVerified">
             <span *ngIf="!isSubmitting">Place Order on WhatsApp</span>
             <span *ngIf="isSubmitting">Updating Sheet &amp; Opening WhatsApp...</span>
           </button>

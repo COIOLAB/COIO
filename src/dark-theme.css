@@ -28,7 +28,7 @@ app-root {
 app-root *,
 app-root *::before,
 app-root *::after {
-  color: var(--evaraa-text) !important;
+  color: var(--evaraa-gold-hover) !important;
 }
 
 /* Recolor light panels while leaving layout wrappers and photography alone. */

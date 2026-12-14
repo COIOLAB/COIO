@@ -3245,7 +3245,7 @@ hr {
 
 .button-secondary.button-pipaluk::before,
 .button-secondary.button-pipaluk:focus::before {
-	background: #b5863d24;
+	background: #b5863d;
 	border-color: #151515;
 }
 
@@ -26064,7 +26064,7 @@ screen and (max-height: 300px) {
 }
 
 #filter-buttons button:hover {
-	background: #f2e4dc;
+	background: var(--evaraa-gold-hover);
 	color: #162e44;
 }
 

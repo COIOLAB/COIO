@@ -2,6 +2,7 @@ import { Component, HostListener, OnInit } from '@angular/core';
 import { ORDER_CONFIG } from '../config/order.config';
 import { Product } from '../models/cart.model';
 import { CartService } from '../services/cart.service';
+import { FirebaseService } from '../services/firebase.service';
 
 export interface SizeOption {
   label: string;
@@ -289,19 +290,22 @@ export class ProductsComponent implements OnInit {
     }
   ];
 
-  constructor(private readonly cartService: CartService) { }
+  constructor(
+    private readonly cartService: CartService,
+    private readonly firebaseService: FirebaseService
+  ) { }
 
   ngOnInit(): void {
     this.ScrollToTop();
     const filter: string | null = sessionStorage.getItem('filter');
     this.activeFilter = filter ? filter : 'all';
-    for (const card of this.cards) {
+    this.loadFirebaseCatalog();\n    for (const card of this.cards) {
       this.selectedSizeIndex[card.idBase] = card.sizes.length > 1 ? 1 : 0;
       this.cardSlideIndex[card.idBase] = 0;
     }
   }
 
-  @HostListener('document:keydown.escape')
+  private async loadFirebaseCatalog(): Promise<void> {\n    try {\n      const remoteCards = await this.firebaseService.getCollection<CatalogItem>('products');\n      if (remoteCards.length) {\n        this.cards = remoteCards;\n        for (const card of this.cards) {\n          this.selectedSizeIndex[card.idBase] = card.sizes.length > 1 ? 1 : 0;\n          this.cardSlideIndex[card.idBase] = 0;\n        }\n      }\n    } catch (error) {\n      // Keep the bundled catalog available if Firebase is not configured or offline.\n      console.warn('Firebase catalog unavailable; using local catalog.', error);\n    }\n  }\n\n  @HostListener('document:keydown.escape')
   onEscapeKey(): void {
     this.closeModal();
   }

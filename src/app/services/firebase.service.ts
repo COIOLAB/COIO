@@ -13,7 +13,7 @@ export class FirebaseService {
 
   constructor() {
     this.app = initializeApp(environment.firebase);
-    this.db = getFirestore(this.app);
+    this.db = getFirestore(this.app, 'default');
   }
 
   /** Read a public catalog collection (e.g. products) from Firestore. */

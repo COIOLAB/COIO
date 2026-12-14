@@ -377,3 +377,52 @@
   border-radius: 10px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
 }
+
+/* Keep the quantity stepper and View Cart action on one aligned row. */
+.in-cart-controls {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  width: 100%;
+}
+
+.in-cart-controls .product-qty-stepper {
+  flex: 0 0 auto;
+  height: 52px;
+  box-sizing: border-box;
+  align-self: stretch;
+}
+
+.in-cart-controls .stepper-btn {
+  height: 48px;
+  box-sizing: border-box;
+}
+
+.in-cart-controls > .button {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 52px;
+  height: 52px;
+  margin: 0;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.2;
+  box-sizing: border-box;
+}
+
+@media (max-width: 380px) {
+  .in-cart-controls {
+    gap: 6px;
+  }
+
+  .in-cart-controls .stepper-btn {
+    width: 30px;
+  }
+
+  .in-cart-controls > .button {
+    padding: 0 6px;
+    font-size: 13px;
+  }
+}

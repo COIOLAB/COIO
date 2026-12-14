@@ -2,13 +2,14 @@
 :root {
   color-scheme: dark;
   --evaraa-bg: #ffffff;
-  --evaraa-surface: #1b1a17;
+  --evaraa-surface: #ffffff;
   --evaraa-raised: #24221e;
   --evaraa-border: #39352d;
-  --evaraa-text: #eee9df;
+  --evaraa-text: #2c2626;
   --evaraa-muted: #b8afa0;
   --evaraa-gold: #c6a36a;
-  --evaraa-gold-hover: #e1c18a;
+  --evaraa-gold-hover: #342a1a;
+  --evaraa-nav-bar: #000000;
 }
 
 html,
@@ -32,8 +33,7 @@ app-root *::after {
 }
 
 /* Recolor light panels while leaving layout wrappers and photography alone. */
-app-root :is(header, nav, footer, main, section, article, aside,
-  .navbar, .nav, .rd-navbar, .rd-navbar-nav-wrap,
+app-root :is(footer, main, section, article, aside,
   .card, .panel, .well, .modal-content, .dropdown-menu, .popover,
   .product, .product-item, .shopping-cart, .cart, .checkout,
   .cart-drawer, .cart-header, .cart-item, .cart-summary,
@@ -46,6 +46,11 @@ app-root :is(header, nav, footer, main, section, article, aside,
   [style*="background-color: #f"], [style*="background: #f"]) {
   background-color: var(--evaraa-surface) !important;
   color: var(--evaraa-text);
+}
+
+app-root :is(header, nav, .navbar, .nav, .rd-navbar, .rd-navbar-nav-wrap) {
+  background-color: var(--evaraa-nav-bar) !important;
+  color: var(--evaraa-text) !important;
 }
 
 /* Preserve hero, product and editorial imagery. */

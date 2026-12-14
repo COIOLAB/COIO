@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { getApp, getApps } from 'firebase/app';
+import { getApp, getApps, initializeApp } from 'firebase/app';
 import {
   ConfirmationResult,
   RecaptchaVerifier,
@@ -14,7 +14,7 @@ export class PhoneOtpService {
   private verifier?: RecaptchaVerifier;
 
   private get auth() {
-    const app = getApps().length ? getApp() : getApp();
+    const app = getApps().length ? getApp() : initializeApp(environment.firebase);
     return getAuth(app);
   }
 

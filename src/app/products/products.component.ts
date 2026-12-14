@@ -1,7 +1,28 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, HostListener, OnInit } from '@angular/core';
 import { ORDER_CONFIG } from '../config/order.config';
 import { Product } from '../models/cart.model';
 import { CartService } from '../services/cart.service';
+
+export interface SizeOption {
+  label: string;
+  price: number;
+}
+
+export interface CatalogItem {
+  idBase: string;
+  title: string;
+  subtitle: string;
+  description: string;
+  dataName: 'Fresh' | 'Floral' | 'Woody' | 'Combo';
+  images: string[];
+  accords: string[];
+  notes: {
+    top: string;
+    middle: string;
+    base: string;
+  };
+  sizes: SizeOption[];
+}
 
 @Component({
   selector: 'app-products',
@@ -13,114 +34,276 @@ export class ProductsComponent implements OnInit {
   readonly totalCount$ = this.cartService.totalCount$;
   readonly totalAmount$ = this.cartService.totalAmount$;
 
-  activeFilter: string = 'all';
+  activeFilter = 'all';
+  selectedSizeIndex: Record<string, number> = {};
+  cardSlideIndex: Record<string, number> = {};
 
-  // Update `price` values (in INR) below to match your actual catalog pricing.
-  cards: Product[] = [
+  modalItem: CatalogItem | null = null;
+  modalSlideIndex = 0;
+
+  cards: CatalogItem[] = [
     {
-      id: 'evaraa-breeze-50ml',
-      imgSrc: 'assets/images/evaraa/breeze.png',
-      title: 'Breeze • 50ml Eau De Parfum',
-      description: 'A fresh and aromatic composition blending marine coolness with herbs and woods.\nTop: Sea Water, Lavender, Mint, Green Notes, Rosemary, Calone, Coriander\nMiddle: Sandalwood, Neroli, Geranium, Jasmine\nBase: Musk, Oakmoss, Cedar, Tobacco, Ambergris\nAccord: Fresh • Citrus • Aquatic • Ozonic',
+      idBase: 'evaraa-breeze',
+      title: 'Breeze',
+      subtitle: 'Eau De Parfum',
+      description: 'A fresh and aromatic composition blending marine coolness with herbs and woods.',
       dataName: 'Fresh',
-      price: 799
+      images: [
+        'assets/images/evaraa/breeze.png',
+        'assets/images/evaraa/about-collection.png'
+      ],
+      accords: ['Fresh', 'Citrus', 'Aquatic', 'Ozonic'],
+      notes: {
+        top: 'Sea Water, Lavender, Mint, Green Notes, Rosemary, Calone, Coriander',
+        middle: 'Sandalwood, Neroli, Geranium, Jasmine',
+        base: 'Musk, Oakmoss, Cedar, Tobacco, Ambergris'
+      },
+      sizes: [
+        { label: '20 ml', price: 399 },
+        { label: '50 ml', price: 799 }
+      ]
     },
     {
-      id: 'evaraa-nomad-50ml',
-      imgSrc: 'assets/images/evaraa/nomad.png',
-      title: 'Nomad • 50ml Eau De Parfum',
-      description: 'An energetic blend of fresh citrus, warm spices and refined aromatic woods.\nTop: Calabrian Bergamot, Pepper\nMiddle: Sichuan Pepper, Lavender, Pink Pepper, Vetiver, Patchouli, Geranium, Elemi\nBase: Ambroxan, Cedar, Labdanum\nAccord: Fresh • Citrus • Aquatic • Ozonic',
+      idBase: 'evaraa-nomad',
+      title: 'Nomad',
+      subtitle: 'Eau De Parfum',
+      description: 'An energetic blend of fresh citrus, warm spices and refined aromatic woods.',
       dataName: 'Fresh',
-      price: 799
+      images: [
+        'assets/images/evaraa/nomad.png',
+        'assets/images/evaraa/about-collection.png'
+      ],
+      accords: ['Fresh', 'Citrus', 'Aquatic', 'Ozonic'],
+      notes: {
+        top: 'Calabrian Bergamot, Pepper',
+        middle: 'Sichuan Pepper, Lavender, Pink Pepper, Vetiver, Patchouli, Geranium, Elemi',
+        base: 'Ambroxan, Cedar, Labdanum'
+      },
+      sizes: [
+        { label: '20 ml', price: 399 },
+        { label: '50 ml', price: 799 }
+      ]
     },
     {
-      id: 'evaraa-sense-50ml',
-      imgSrc: 'assets/images/evaraa/sense.png',
-      title: 'Sense • 50ml Eau De Parfum',
-      description: 'Crisp fruits, watery accords, warm spice and musky driftwood finish.\nTop: Apple, Bergamot, Lemon, Cinnamon\nMiddle: Watery Notes, Plum, Orange Blossom, Cardamom\nBase: Ambergris, Musk, Patchouli, Driftwood\nAccord: Fresh • Citrus • Aquatic • Ozonic',
+      idBase: 'evaraa-sense',
+      title: 'Sense',
+      subtitle: 'Eau De Parfum',
+      description: 'Crisp fruits, watery accords, warm spice and musky driftwood finish.',
       dataName: 'Fresh',
-      price: 799
+      images: [
+        'assets/images/evaraa/sense.png',
+        'assets/images/evaraa/about-collection.png'
+      ],
+      accords: ['Fresh', 'Citrus', 'Aquatic', 'Ozonic'],
+      notes: {
+        top: 'Apple, Bergamot, Lemon, Cinnamon',
+        middle: 'Watery Notes, Plum, Orange Blossom, Cardamom',
+        base: 'Ambergris, Musk, Patchouli, Driftwood'
+      },
+      sizes: [
+        { label: '20 ml', price: 399 },
+        { label: '50 ml', price: 799 }
+      ]
     },
     {
-      id: 'evaraa-belle-50ml',
-      imgSrc: 'assets/images/evaraa/belle.png',
-      title: 'Belle • 50ml Eau De Parfum',
-      description: 'A rich and elegant white floral fragrance capturing timeless femininity.\nTop: Jasmine\nMiddle: Tuberose\nBase: Rangoon Creeper\nAccord: Floral • Fruity • Musky • Powdery',
+      idBase: 'evaraa-belle',
+      title: 'Belle',
+      subtitle: 'Eau De Parfum',
+      description: 'A rich and elegant white floral fragrance capturing timeless femininity.',
       dataName: 'Floral',
-      price: 799
+      images: [
+        'assets/images/evaraa/belle.png',
+        'assets/images/evaraa/about-collection.png'
+      ],
+      accords: ['Floral', 'Fruity', 'Musky', 'Powdery'],
+      notes: {
+        top: 'Jasmine',
+        middle: 'Tuberose',
+        base: 'Rangoon Creeper'
+      },
+      sizes: [
+        { label: '20 ml', price: 399 },
+        { label: '50 ml', price: 799 }
+      ]
     },
     {
-      id: 'evaraa-allure-50ml',
-      imgSrc: 'assets/images/evaraa/allure.png',
-      title: 'Allure • 50ml Eau De Parfum',
-      description: 'Vibrant pear & citrus opening into white florals and sensual bourbon vanilla.\nTop: Pear, Tangerine, Bergamot\nMiddle: Orange Blossom, Neroli Essence, Neroli, Jasmine Sambac\nBase: Bourbon Vanilla, Amber, White Musk, Benzoin\nAccord: Floral • Fruity • Musky • Powdery',
+      idBase: 'evaraa-allure',
+      title: 'Allure',
+      subtitle: 'Eau De Parfum',
+      description: 'Vibrant pear & citrus opening into white florals and sensual bourbon vanilla.',
       dataName: 'Floral',
-      price: 799
+      images: [
+        'assets/images/evaraa/allure.png',
+        'assets/images/evaraa/spin-test/allure-ingredients.png',
+        'assets/images/evaraa/about-collection.png'
+      ],
+      accords: ['Floral', 'Fruity', 'Musky', 'Powdery'],
+      notes: {
+        top: 'Pear, Tangerine, Bergamot',
+        middle: 'Orange Blossom, Neroli Essence, Neroli, Jasmine Sambac',
+        base: 'Bourbon Vanilla, Amber, White Musk, Benzoin'
+      },
+      sizes: [
+        { label: '20 ml', price: 399 },
+        { label: '50 ml', price: 799 }
+      ]
     },
     {
-      id: 'evaraa-aura-50ml',
-      imgSrc: 'assets/images/evaraa/aura.png',
-      title: 'Aura • 50ml Eau De Parfum',
-      description: 'Luminous white blooms resting on a warm, creamy vanilla and cedarwood base.\nTop: Orange Blossom, Bergamot\nMiddle: Tuberose, Indian Jasmine\nBase: Madagascar Vanilla, White Musk, Virginian Cedar\nAccord: Floral • Fruity • Musky • Powdery',
+      idBase: 'evaraa-aura',
+      title: 'Aura',
+      subtitle: 'Eau De Parfum',
+      description: 'Luminous white blooms resting on a warm, creamy vanilla and cedarwood base.',
       dataName: 'Floral',
-      price: 799
+      images: [
+        'assets/images/evaraa/aura.png',
+        'assets/images/evaraa/spin-test/aura-ingredients.png',
+        'assets/images/evaraa/about-collection.png'
+      ],
+      accords: ['Floral', 'Fruity', 'Musky', 'Powdery'],
+      notes: {
+        top: 'Orange Blossom, Bergamot',
+        middle: 'Tuberose, Indian Jasmine',
+        base: 'Madagascar Vanilla, White Musk, Virginian Cedar'
+      },
+      sizes: [
+        { label: '20 ml', price: 399 },
+        { label: '50 ml', price: 799 }
+      ]
     },
     {
-      id: 'evaraa-icon-50ml',
-      imgSrc: 'assets/images/evaraa/icon.png',
-      title: 'Icon • 50ml Eau De Parfum',
-      description: 'A charismatic blend of aromatic spices, smoky tobacco and rich sandalwood.\nTop: Lavender, Cardamom, Bergamot, Artemisia\nMiddle: Tobacco, Cinnamon, Cedar, Iris\nBase: Vanilla, Musk, Sandalwood, Amber\nAccord: Woody • Smoky • Amber • Earthy',
+      idBase: 'evaraa-icon',
+      title: 'Icon',
+      subtitle: 'Eau De Parfum',
+      description: 'A charismatic blend of aromatic spices, smoky tobacco and rich sandalwood.',
       dataName: 'Woody',
-      price: 799
+      images: [
+        'assets/images/evaraa/icon.png',
+        'assets/images/evaraa/about-collection.png'
+      ],
+      accords: ['Woody', 'Smoky', 'Amber', 'Earthy'],
+      notes: {
+        top: 'Lavender, Cardamom, Bergamot, Artemisia',
+        middle: 'Tobacco, Cinnamon, Cedar, Iris',
+        base: 'Vanilla, Musk, Sandalwood, Amber'
+      },
+      sizes: [
+        { label: '20 ml', price: 399 },
+        { label: '50 ml', price: 799 }
+      ]
     },
     {
-      id: 'evaraa-wanted-50ml',
-      imgSrc: 'assets/images/evaraa/wanted.png',
-      title: 'Wanted • 50ml Eau De Parfum',
-      description: 'A bold and addictive composition of spicy ginger warmth, rich woods and smooth vanilla.\nTop: Ginger\nMiddle: Woody Notes\nBase: Bourbon Vanilla\nAccord: Woody • Smoky • Amber • Earthy',
+      idBase: 'evaraa-wanted',
+      title: 'Wanted',
+      subtitle: 'Eau De Parfum',
+      description: 'A bold and addictive composition of spicy ginger warmth, rich woods and smooth vanilla.',
       dataName: 'Woody',
-      price: 799
+      images: [
+        'assets/images/evaraa/wanted.png',
+        'assets/images/evaraa/about-collection.png'
+      ],
+      accords: ['Woody', 'Smoky', 'Amber', 'Earthy'],
+      notes: {
+        top: 'Ginger',
+        middle: 'Woody Notes',
+        base: 'Bourbon Vanilla'
+      },
+      sizes: [
+        { label: '20 ml', price: 399 },
+        { label: '50 ml', price: 799 }
+      ]
     },
     {
-      id: 'evaraa-noir-50ml',
-      imgSrc: 'assets/images/evaraa/noir.png',
-      title: 'Noir • 50ml Eau De Parfum',
-      description: 'Rich and sophisticated leather balanced with saffron spice, olibanum and deep amber.\nTop: Raspberry, Saffron, Thyme\nMiddle: Olibanum, Jasmine\nBase: Leather, Suede, Woody Notes, Amber\nAccord: Woody • Smoky • Amber • Earthy',
+      idBase: 'evaraa-noir',
+      title: 'Noir',
+      subtitle: 'Eau De Parfum',
+      description: 'Rich and sophisticated leather balanced with saffron spice, olibanum and deep amber.',
       dataName: 'Woody',
-      price: 849
+      images: [
+        'assets/images/evaraa/noir.png',
+        'assets/images/evaraa/about-collection.png'
+      ],
+      accords: ['Woody', 'Smoky', 'Amber', 'Earthy'],
+      notes: {
+        top: 'Raspberry, Saffron, Thyme',
+        middle: 'Olibanum, Jasmine',
+        base: 'Leather, Suede, Woody Notes, Amber'
+      },
+      sizes: [
+        { label: '20 ml', price: 449 },
+        { label: '50 ml', price: 849 }
+      ]
     },
     {
-      id: 'evaraa-combo-01',
-      imgSrc: 'assets/images/evaraa/combo-box.png',
-      title: 'Combo Set 01 • 3 x 20ml EDP',
-      description: 'A curated gift trio featuring Wanted (Woody), Nomad (Fresh) & Allure (Floral).\nInside: 3 x 20ml Eau De Parfum in THE EVARAA signature keepsake box.',
+      idBase: 'evaraa-combo-01',
+      title: 'Combo Set 01',
+      subtitle: '3 x 20ml Eau De Parfum',
+      description: 'A curated gift trio featuring Wanted (Woody), Nomad (Fresh) & Allure (Floral) in THE EVARAA keepsake box.',
       dataName: 'Combo',
-      price: 899
+      images: [
+        'assets/images/evaraa/combo-box.png',
+        'assets/images/evaraa/about-collection.png'
+      ],
+      accords: ['Woody', 'Fresh', 'Floral', 'Gift Set'],
+      notes: {
+        top: 'Wanted (Ginger, Woody Notes, Bourbon Vanilla)',
+        middle: 'Nomad (Bergamot, Pepper, Vetiver, Ambroxan)',
+        base: 'Allure (Pear, Orange Blossom, Bourbon Vanilla)'
+      },
+      sizes: [{ label: '3 x 20 ml', price: 899 }]
     },
     {
-      id: 'evaraa-combo-02',
-      imgSrc: 'assets/images/evaraa/combo-box.png',
-      title: 'Combo Set 02 • 3 x 20ml EDP',
-      description: 'A curated gift trio featuring Noir (Woody), Breeze (Fresh) & Aura (Floral).\nInside: 3 x 20ml Eau De Parfum in THE EVARAA signature keepsake box.',
+      idBase: 'evaraa-combo-02',
+      title: 'Combo Set 02',
+      subtitle: '3 x 20ml Eau De Parfum',
+      description: 'A curated gift trio featuring Noir (Woody), Breeze (Fresh) & Aura (Floral) in THE EVARAA keepsake box.',
       dataName: 'Combo',
-      price: 899
+      images: [
+        'assets/images/evaraa/combo-box.png',
+        'assets/images/evaraa/about-collection.png'
+      ],
+      accords: ['Woody', 'Aquatic', 'Floral', 'Gift Set'],
+      notes: {
+        top: 'Noir (Saffron, Leather, Woody Notes, Amber)',
+        middle: 'Breeze (Sea Water, Lavender, Sandalwood, Musk)',
+        base: 'Aura (Orange Blossom, Tuberose, Madagascar Vanilla)'
+      },
+      sizes: [{ label: '3 x 20 ml', price: 899 }]
     },
     {
-      id: 'evaraa-combo-03',
-      imgSrc: 'assets/images/evaraa/combo-box.png',
-      title: 'Combo Set 03 • 3 x 20ml EDP',
-      description: 'A curated gift trio featuring Icon (Woody), Sense (Fresh) & Belle (Floral).\nInside: 3 x 20ml Eau De Parfum in THE EVARAA signature keepsake box.',
+      idBase: 'evaraa-combo-03',
+      title: 'Combo Set 03',
+      subtitle: '3 x 20ml Eau De Parfum',
+      description: 'A curated gift trio featuring Icon (Woody), Sense (Fresh) & Belle (Floral) in THE EVARAA keepsake box.',
       dataName: 'Combo',
-      price: 899
+      images: [
+        'assets/images/evaraa/combo-box.png',
+        'assets/images/evaraa/about-collection.png'
+      ],
+      accords: ['Spicy', 'Fresh', 'White Floral', 'Gift Set'],
+      notes: {
+        top: 'Icon (Lavender, Cardamom, Tobacco, Sandalwood)',
+        middle: 'Sense (Apple, Watery Notes, Plum, Driftwood)',
+        base: 'Belle (Jasmine, Tuberose, Rangoon Creeper)'
+      },
+      sizes: [{ label: '3 x 20 ml', price: 899 }]
     }
   ];
 
-  constructor(private readonly cartService: CartService) {}
+  constructor(private readonly cartService: CartService) { }
 
   ngOnInit(): void {
     this.ScrollToTop();
     const filter: string | null = sessionStorage.getItem('filter');
     this.activeFilter = filter ? filter : 'all';
+    for (const card of this.cards) {
+      this.selectedSizeIndex[card.idBase] = card.sizes.length > 1 ? 1 : 0;
+      this.cardSlideIndex[card.idBase] = 0;
+    }
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscapeKey(): void {
+    this.closeModal();
   }
 
   ScrollToTop(): void {
@@ -134,33 +317,100 @@ export class ProductsComponent implements OnInit {
     this.activeFilter = filter;
   }
 
-  shouldShow(card: Product): boolean {
-    return this.activeFilter === 'all' || card.dataName === this.activeFilter;
-  }
-
-  get filteredCards(): Product[] {
+  get filteredCards(): CatalogItem[] {
     return this.activeFilter !== 'all'
       ? this.cards.filter(e => e.dataName === this.activeFilter)
       : this.cards;
   }
 
-  addToCart(product: Product): void {
-    this.cartService.addItem(product, 1);
+  getActiveSize(item: CatalogItem): SizeOption {
+    const idx = this.selectedSizeIndex[item.idBase] ?? 0;
+    return item.sizes[idx] || item.sizes[0];
   }
 
-  increment(productId: string): void {
-    this.cartService.increment(productId);
+  selectSize(item: CatalogItem, index: number, event?: Event): void {
+    event?.stopPropagation();
+    this.selectedSizeIndex[item.idBase] = index;
   }
 
-  decrement(productId: string): void {
-    this.cartService.decrement(productId);
+  getProductId(item: CatalogItem): string {
+    const size = this.getActiveSize(item);
+    return `${item.idBase}-${size.label.replace(/\s+/g, '').toLowerCase()}`;
   }
 
-  getQuantity(productId: string): number {
-    return this.cartService.getQuantity(productId);
+  private toCartProduct(item: CatalogItem): Product {
+    const size = this.getActiveSize(item);
+    return {
+      id: this.getProductId(item),
+      imgSrc: item.images[0],
+      title: `${item.title} (${size.label})`,
+      description: item.description,
+      dataName: item.dataName,
+      price: size.price
+    };
   }
 
-  openCart(): void {
+  getCardSlide(item: CatalogItem): number {
+    return this.cardSlideIndex[item.idBase] ?? 0;
+  }
+
+  prevCardImage(item: CatalogItem, event: Event): void {
+    event.stopPropagation();
+    const current = this.getCardSlide(item);
+    this.cardSlideIndex[item.idBase] = (current - 1 + item.images.length) % item.images.length;
+  }
+
+  nextCardImage(item: CatalogItem, event: Event): void {
+    event.stopPropagation();
+    const current = this.getCardSlide(item);
+    this.cardSlideIndex[item.idBase] = (current + 1) % item.images.length;
+  }
+
+  setCardImage(item: CatalogItem, index: number, event: Event): void {
+    event.stopPropagation();
+    this.cardSlideIndex[item.idBase] = index;
+  }
+
+  openModal(item: CatalogItem): void {
+    this.modalItem = item;
+    this.modalSlideIndex = this.getCardSlide(item);
+  }
+
+  closeModal(): void {
+    this.modalItem = null;
+  }
+
+  prevModalSlide(): void {
+    if (!this.modalItem) return;
+    this.modalSlideIndex = (this.modalSlideIndex - 1 + this.modalItem.images.length) % this.modalItem.images.length;
+  }
+
+  nextModalSlide(): void {
+    if (!this.modalItem) return;
+    this.modalSlideIndex = (this.modalSlideIndex + 1) % this.modalItem.images.length;
+  }
+
+  addToCart(item: CatalogItem, event?: Event): void {
+    event?.stopPropagation();
+    this.cartService.addItem(this.toCartProduct(item), 1);
+  }
+
+  increment(item: CatalogItem, event?: Event): void {
+    event?.stopPropagation();
+    this.cartService.increment(this.getProductId(item));
+  }
+
+  decrement(item: CatalogItem, event?: Event): void {
+    event?.stopPropagation();
+    this.cartService.decrement(this.getProductId(item));
+  }
+
+  getQuantity(item: CatalogItem): number {
+    return this.cartService.getQuantity(this.getProductId(item));
+  }
+
+  openCart(event?: Event): void {
+    event?.stopPropagation();
     this.cartService.openCart();
   }
 }

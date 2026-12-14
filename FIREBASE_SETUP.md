@@ -26,7 +26,7 @@ Recommended starting structure:
 - `siteContent`: editable public page content, keyed by section.
 - `orders`: order records. Do not allow unrestricted browser writes. Validate products/prices and accept orders through an authenticated Cloud Function or other trusted backend.
 
-Existing product catalog entries are currently defined in `src/app/products/products.component.ts`; they are not standalone JSON files yet. Move that catalog into Firestore documents after creating the collection, then update the product component to load from `FirebaseService.getCollection<CatalogItem>('products')`. Keep a local fallback during migration so the storefront does not disappear if Firebase is unavailable.
+The product component now reads `products` from Firestore and retains its bundled catalog as a fallback. The reviews component reads `reviews` from Firestore and displays only documents with `approved: true`; bundled testimonials remain a fallback. Create documents in the Firebase console using the shapes below. Keep the fallback until you verify every item and review is seeded.
 
 ## 4. Security rules starter (public catalog read-only)
 Use Firestore Rules to protect your data. This is a starting point only; test in Firebase Emulator and adapt before deploying:
@@ -58,3 +58,29 @@ These rules make public data readable but prevent client-side admin changes and 
 
 ## 5. What still needs migration
 The Firebase service is generic connectivity groundwork. Product catalog, reviews, site copy, and order workflow still need to be switched over individually, and existing hardcoded content needs to be seeded into Firestore. Firebase cannot import a random JSON file as a collection directly; use the Firebase CLI, an Admin SDK script run locally with private credentials kept outside the repo, or manual document creation. Do not commit credential files.
+
+
+## Cart and order privacy
+- Cart contents currently remain in browser localStorage. This is intentional for guest carts: putting personal cart state in a shared public database would be unsafe and requires sign-in/user-scoped rules.
+- Checkout currently opens WhatsApp and does not save an order to Firestore. Do not enable client-side writes to `orders`. A secure order flow needs a server endpoint/Cloud Function to re-read product prices, validate quantities and customer input, and create the order record.
+- Firebase Web API config is public client configuration, not a secret. Firestore rules must enforce permissions; never rely on hiding buttons or frontend checks.
+
+## Suggested first test documents
+Create one `products` document per catalog item, with the document ID matching `idBase`. For example, `evaraa-breeze`:
+```json
+{
+  "idBase": "evaraa-breeze",
+  "title": "Breeze",
+  "subtitle": "Eau De Parfum",
+  "description": "A fresh and aromatic composition blending marine coolness with herbs and woods.",
+  "dataName": "Fresh",
+  "images": ["assets/images/evaraa/breeze.png", "assets/images/evaraa/about-collection.png"],
+  "accords": ["Fresh", "Citrus", "Aquatic", "Ozonic"],
+  "notes": {
+    "top": "Sea Water, Lavender, Mint, Green Notes, Rosemary, Calone, Coriander",
+    "middle": "Sandalwood, Neroli, Geranium, Jasmine",
+    "base": "Musk, Oakmoss, Cedar, Tobacco, Ambergris"
+  },
+  "sizes": [{"label": "20 ml", "price": 399}, {"label": "50 ml", "price": 799}]
+}
+```

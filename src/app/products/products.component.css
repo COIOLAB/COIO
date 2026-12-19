@@ -526,6 +526,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  border: solid;
+  border-left-color: #ffffff;
+  border-top-color: #ffffff;
+  border-bottom-color: #ffffff;
 }
 
 .story-bars {

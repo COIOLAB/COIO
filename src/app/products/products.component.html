@@ -86,8 +86,10 @@
         <div class="product-badges">
         <span class="accord-corner-badge" [style.--accord-color]="getAccordColor(card.dataName)"
           [style.--badge-text]="getAccordTextColor(card.dataName)">{{ card.dataName }}</span>
-          <span class="gender-corner-badge" *ngIf="card.gender">{{ card.gender }}</span>
         </div>
+        <span class="gender-corner-badge" *ngIf="card.gender" [attr.aria-label]="card.gender" [title]="card.gender">
+          <span aria-hidden="true">{{ getGenderSymbol(card.gender) }}</span>{{ card.gender }}
+        </span>
         </div>
 
         <div class="card-body d-flex flex-column p-3">

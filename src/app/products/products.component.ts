@@ -176,6 +176,14 @@ export class ProductsComponent implements OnInit {
     return (red * 299 + green * 587 + blue * 114) / 1000 >= 150 ? '#111111' : '#FFFFFF';
   }
 
+  getGenderSymbol(gender: NonNullable<CatalogItem['gender']>): string {
+    switch (gender) {
+      case 'Men': return '♂';
+      case 'Women': return '♀';
+      case 'Unisex': return '⚥';
+    }
+  }
+
   get filteredCards(): CatalogItem[] {
     const maxPrice = this.priceFilter;
     return this.cards.filter(card =>

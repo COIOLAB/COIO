@@ -361,6 +361,13 @@
 }
 
 .gender-corner-badge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   padding: 3px 8px;
   border: 1px solid #c9c9c9;
   border-radius: 999px;
@@ -521,7 +528,7 @@
 
 .insta-media-pane {
   position: relative;
-  background: #11110f;
+  background: #ffffff;
   min-height: 340px;
   display: flex;
   align-items: center;

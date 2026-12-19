@@ -1,17 +1,32 @@
 <div class="container pb-5">
-  <!-- Filter Tabs -->
-  <div class="container-fluid mt-4" id="filter-buttons">
-    <div class="col-12 justify-content-center d-flex flex-wrap gap-2">
-      <button class="button button-secondary button-pipaluk my-1" [class.active]="activeFilter === 'all'" (click)="setFilter('all')">Show all</button>
-      <button class="button button-secondary button-pipaluk my-1" [class.active]="activeFilter === 'Fresh'" (click)="setFilter('Fresh')">Fresh &amp; Aquatic</button>
-      <button class="button button-secondary button-pipaluk my-1" [class.active]="activeFilter === 'Floral'" (click)="setFilter('Floral')">Floral &amp; Fruity</button>
-      <button class="button button-secondary button-pipaluk my-1" [class.active]="activeFilter === 'Woody'" (click)="setFilter('Woody')">Woody &amp; Amber</button>
-      <button class="button button-secondary button-pipaluk my-1" [class.active]="activeFilter === 'Combo'" (click)="setFilter('Combo')">Combo Sets (3 &times; 20ml)</button>
-    </div>
-  </div>
+  <div class="product-catalog-layout mt-4">
+    <aside class="product-filter-sidebar" aria-label="Product filters">
+      <div id="filter-buttons">
+        <div class="product-filter-heading-row">
+          <h2 class="product-filter-heading">Fragrance Family</h2>
+          <button
+            type="button"
+            class="mobile-filter-toggle"
+            aria-controls="category-filter-options"
+            [attr.aria-expanded]="mobileFiltersOpen"
+            (click)="mobileFiltersOpen = !mobileFiltersOpen"
+          >
+            {{ mobileFiltersOpen ? 'Hide filters' : 'Show filters' }}
+            <span class="mobile-filter-current">{{ activeFilter === 'all' ? 'All fragrances' : activeFilter }}</span>
+          </button>
+        </div>
+        <div id="category-filter-options" class="category-filter-list" [class.mobile-open]="mobileFiltersOpen" role="group" aria-label="Filter products by fragrance family">
+      <button type="button" class="category-filter-btn" [class.active]="activeFilter === 'all'" [attr.aria-pressed]="activeFilter === 'all'" (click)="setFilter('all')">Show all</button>
+      <button type="button" class="category-filter-btn" [class.active]="activeFilter === 'Fresh'" [attr.aria-pressed]="activeFilter === 'Fresh'" (click)="setFilter('Fresh')">Fresh &amp; Aquatic</button>
+      <button type="button" class="category-filter-btn" [class.active]="activeFilter === 'Floral'" [attr.aria-pressed]="activeFilter === 'Floral'" (click)="setFilter('Floral')">Floral &amp; Fruity</button>
+      <button type="button" class="category-filter-btn" [class.active]="activeFilter === 'Woody'" [attr.aria-pressed]="activeFilter === 'Woody'" (click)="setFilter('Woody')">Woody &amp; Amber</button>
+      <button type="button" class="category-filter-btn" [class.active]="activeFilter === 'Combo'" [attr.aria-pressed]="activeFilter === 'Combo'" (click)="setFilter('Combo')">Combo Sets (3 &times; 20ml)</button>
+        </div>
+      </div>
+    </aside>
 
-  <!-- 4x4 Product Grid -->
-  <div class="products-grid mt-4" id="filterable-cards">
+    <!-- 4x4 Product Grid -->
+    <div class="products-grid" id="filterable-cards">
     <div class="card product-card p-0" *ngFor="let card of filteredCards" (click)="openModal(card)">
       <!-- Card Image Slider -->
       <div class="card-slider-wrap">
@@ -83,7 +98,7 @@
           <button
             *ngIf="getQuantity(card) === 0"
             type="button"
-            class="button button-secondary button-pipaluk w-100"
+            class="button button-secondary button-pipaluk add-to-cart-btn w-100"
             (click)="addToCart(card, $event)"
           >
             Add to Cart
@@ -101,6 +116,7 @@
           </div>
         </div>
       </div>
+    </div>
     </div>
   </div>
 </div>
@@ -164,7 +180,7 @@
       <button
         *ngIf="getQuantity(modalItem) === 0"
         type="button"
-        class="button button-secondary button-pipaluk w-100"
+        class="button button-secondary button-pipaluk add-to-cart-btn w-100"
         (click)="addToCart(modalItem)"
       >
         Add {{ getActiveSize(modalItem).label }} to Cart

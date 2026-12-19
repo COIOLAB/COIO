@@ -1,11 +1,11 @@
 <header class="evaraa-navbar border-bottom sticky-top">
-  <div class="container py-2 d-flex flex-column align-items-center">
-    <div class="w-100 d-flex align-items-center justify-content-between justify-content-lg-center mb-lg-1">
+  <nav class="navbar navbar-expand-lg py-2">
+    <div class="container">
       <a routerLink="/" class="evaraa-brand-link text-decoration-none">
         <img src="assets/images/evaraa/logo.png" alt="THE EVARAA - Define Your Aura" class="evaraa-logo-img">
       </a>
 
-      <button class="navbar-toggler d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavDropdown"
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavDropdown"
         aria-controls="navbarNavDropdown" aria-expanded="false" aria-label="Toggle navigation">
         <span class="navbar-toggler-icon">
           <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" class="bi bi-list" viewBox="0 0 16 16">
@@ -13,12 +13,9 @@
           </svg>
         </span>
       </button>
-    </div>
 
-    <nav class="navbar navbar-expand-lg p-0 w-100 justify-content-center">
-
-      <div #navbarCollapse class="collapse navbar-collapse justify-content-center" id="navbarNavDropdown">
-        <ul class="navbar-nav align-items-center justify-content-center gap-lg-3 text-small">
+      <div #navbarCollapse class="collapse navbar-collapse" id="navbarNavDropdown">
+        <ul class="navbar-nav ms-auto align-items-center gap-lg-3 text-small">
           <li class="nav-item">
             <a routerLink="/" routerLinkActive="active-nav-tab" [routerLinkActiveOptions]="{ exact: true }" class="nav-link px-3 py-2" (click)="closeMenu()">
               Home
@@ -45,6 +42,6 @@
           </li>
         </ul>
       </div>
-    </nav>
-  </div>
+    </div>
+  </nav>
 </header>

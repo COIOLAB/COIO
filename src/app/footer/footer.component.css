@@ -1,0 +1,32 @@
+:host .footer-corporate,
+:host .footer-corporate-inset,
+:host .footer-corporate-bottom-panel {
+  background: #ffffff !important;
+  color: #28211c !important;
+}
+
+:host .footer-corporate {
+  border-top: 1px solid #dddddd;
+}
+
+:host .footer-corporate h6,
+:host .footer-corporate p,
+:host .footer-corporate li,
+:host .footer-corporate .unit-body,
+:host .footer-corporate .rights {
+  color: #28211c !important;
+}
+
+:host .footer-corporate a,
+:host .footer-corporate a:focus,
+:host .footer-corporate a:active {
+  color: #28211c !important;
+}
+
+:host .footer-corporate a:hover {
+  color: #985323 !important;
+}
+
+:host .footer-corporate-bottom-panel {
+  border-top: 1px solid #dddddd;
+}

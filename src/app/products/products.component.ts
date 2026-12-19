@@ -36,6 +36,7 @@ export class ProductsComponent implements OnInit {
   readonly totalAmount$ = this.cartService.totalAmount$;
 
   activeFilter = 'all';
+  mobileFiltersOpen = false;
   selectedSizeIndex: Record<string, number> = {};
   cardSlideIndex: Record<string, number> = {};
 
@@ -86,6 +87,7 @@ export class ProductsComponent implements OnInit {
 
   setFilter(filter: string): void {
     this.activeFilter = filter;
+    this.mobileFiltersOpen = false;
   }
 
   get filteredCards(): CatalogItem[] {

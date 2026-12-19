@@ -1,17 +1,43 @@
 .evaraa-navbar {
-  background-color: var(--evaraa-surface, #1b1a17) !important;
-  border-color: var(--evaraa-border, #39352d) !important;
+  background-color: #000000 !important;
+  border-color: #222222 !important;
+}
+
+.evaraa-navbar .navbar,
+.evaraa-navbar .navbar-collapse,
+.evaraa-navbar .navbar-nav,
+.evaraa-navbar .nav-item {
+  background-color: #000000 !important;
+}
+
+.evaraa-navbar .nav-link,
+.evaraa-navbar .nav-link.active-nav-tab {
+  color: #ffffff !important;
+}
+
+.evaraa-navbar .nav-link:hover,
+.evaraa-navbar .nav-link.active-nav-tab {
+  border-bottom-color: #FFD814 !important;
+}
+
+.evaraa-navbar .navbar-toggler {
+  border-color: #777777;
+  filter: invert(1);
+}
+
+.evaraa-navbar .navbar-toggler-icon {
+  filter: invert(1);
 }
 
 .evaraa-logo-img {
   height: 44px;
   width: auto;
   object-fit: contain;
-  filter: brightness(0) invert(0.92);
+  filter: invert(1);
 }
 
 .evaraa-navbar .nav-link {
-  color: var(--evaraa-text, #eee9df) !important;
+  color: #ffffff !important;
   font-weight: 500;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -22,8 +48,8 @@
 
 .evaraa-navbar .nav-link:hover,
 .evaraa-navbar .nav-link.active-nav-tab {
-  color: var(--evaraa-gold-hover, #e1c18a) !important;
-  border-bottom-color: var(--evaraa-gold, #c6a36a);
+  color: #FFD814 !important;
+  border-bottom-color: #FFD814;
 }
 
 .cart-nav-btn {
@@ -44,8 +70,8 @@
   height: 20px;
   padding: 0 6px;
   border-radius: 999px;
-  background-color: var(--evaraa-gold, #c6a36a);
-  color: #17140f !important;
+  background-color: var(--evaraa-gold, #985323);
+  color: #fffaf4 !important;
   font-size: 11px;
   font-weight: 700;
   line-height: 1;

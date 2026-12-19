@@ -1,14 +1,16 @@
-/* EVARAA dark theme: warm charcoal surfaces with restrained champagne accents. */
+/* EVARAA clean white theme with a black navbar and Amazon yellow cart action. */
 :root {
-  color-scheme: dark;
+  color-scheme: light;
   --evaraa-bg: #ffffff;
-  --evaraa-surface: #1b1a17;
-  --evaraa-raised: #24221e;
-  --evaraa-border: #39352d;
-  --evaraa-text: #eee9df;
-  --evaraa-muted: #b8afa0;
-  --evaraa-gold: #c6a36a;
-  --evaraa-gold-hover: #e1c18a;
+  --evaraa-surface: #ffffff;
+  --evaraa-raised: #f7f7f7;
+  --evaraa-border: #dddddd;
+  --evaraa-text: #28211C;
+  --evaraa-muted: #666666;
+  --evaraa-gold: #985323;
+  --evaraa-gold-hover: #7D421A;
+  --evaraa-amazon-yellow: #FFD814;
+  --evaraa-amazon-yellow-hover: #F7CA00;
 }
 
 html,
@@ -24,16 +26,16 @@ app-root {
   color: var(--evaraa-text);
 }
 
-/* Give all application copy a readable light default, including component-specific elements. */
+/* Give application copy a readable dark default. */
 app-root *,
 app-root *::before,
 app-root *::after {
-  color: var(--evaraa-gold-hover) !important;
+  color: var(--evaraa-text) !important;
 }
 
 /* Recolor light panels while leaving layout wrappers and photography alone. */
-app-root :is(header, nav, footer, main, section, article, aside,
-  .navbar, .nav, .rd-navbar, .rd-navbar-nav-wrap,
+app-root :is(main, section, article, aside,
+
   .card, .panel, .well, .modal-content, .dropdown-menu, .popover,
   .product, .product-item, .shopping-cart, .cart, .checkout,
   .cart-drawer, .cart-header, .cart-item, .cart-summary,
@@ -44,8 +46,17 @@ app-root :is(header, nav, footer, main, section, article, aside,
   [style*="background-color: #fff"], [style*="background: white"],
   [style*="background: #fff"], [style*="background-color: rgb(255"],
   [style*="background-color: #f"], [style*="background: #f"]) {
-  background-color: var(--evaraa-surface) !important;
+  background-color: var(--evaraa-bg) !important;
   color: var(--evaraa-text);
+}
+
+app-root :is(.card, .product-card, .panel, .well, .product, .product-item) {
+  background-color: var(--evaraa-surface) !important;
+  border-color: var(--evaraa-border) !important;
+}
+
+app-root :is(h1, h2, h3, h4, h5, h6, .heading, .product-title) {
+  color: var(--evaraa-text) !important;
 }
 
 /* Preserve hero, product and editorial imagery. */
@@ -71,7 +82,7 @@ app-root a:hover {
 }
 
 app-root .evaraa-navbar .nav-link:hover {
-  color: var(--evaraa-gold-hover) !important;
+  color: #FFD814 !important;
 }
 
 app-root :is(.cart-title, .cart-item-title, .cart-item-unit-price, .cart-item-subtotal,
@@ -86,13 +97,13 @@ app-root :is(.cart-drawer .cart-item, .cart-summary, .cart-header, .qty-btn) {
 app-root .cart-drawer .btn-evaraa,
 app-root .floating-cart-inner {
   background: var(--evaraa-gold) !important;
-  color: #17140f !important;
+  color: #fffaf4 !important;
   border-color: var(--evaraa-gold) !important;
 }
 
 app-root :is(.btn-primary, .button-primary, .btn-gold, .cart-drawer .btn-evaraa, .floating-cart-inner),
 app-root :is(.btn-primary, .button-primary, .btn-gold, .cart-drawer .btn-evaraa, .floating-cart-inner) * {
-  color: #17140f !important;
+  color: #fffaf4 !important;
 }
 
 app-root .floating-cart-inner :is(button, .btn) {
@@ -125,14 +136,14 @@ app-root :is(button, .btn, input[type="submit"], input[type="button"]) {
 
 app-root :is(.btn-primary, .button-primary, .btn-gold) {
   background: var(--evaraa-gold) !important;
-  color: #17140f !important;
+  color: #fffaf4 !important;
   border-color: var(--evaraa-gold) !important;
 }
 
 app-root #filter-buttons button.active,
 app-root .size-pill.active {
   background: var(--evaraa-gold) !important;
-  color: #17140f !important;
+  color: #fffaf4 !important;
   border-color: var(--evaraa-gold) !important;
   font-weight: 700;
 }

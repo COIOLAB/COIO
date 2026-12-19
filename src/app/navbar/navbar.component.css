@@ -30,7 +30,7 @@
 }
 
 .evaraa-logo-img {
-  height: 44px;
+  height: 55px;
   width: auto;
   object-fit: contain;
   filter: invert(1);
@@ -52,6 +52,19 @@
   border-bottom-color: #FFD814;
 }
 
+.evaraa-navbar .nav-link:not(.active-nav-tab):hover {
+  background-color: #000000 !important;
+  color: #FFD814 !important;
+  border-bottom-color: #FFD814 !important;
+}
+
+.evaraa-navbar .nav-link.active-nav-tab,
+.evaraa-navbar .nav-link.active-nav-tab:hover {
+  background-color: #000000 !important;
+  border-bottom-color: #FFD814 !important;
+  color: #FFD814 !important;
+}
+
 .cart-nav-btn {
   display: inline-flex;
   align-items: center;
@@ -60,6 +73,12 @@
   border: none !important;
   border-bottom: 2px solid transparent !important;
   cursor: pointer;
+}
+
+.cart-nav-btn svg,
+.cart-nav-btn svg path {
+  color: #FFD814 !important;
+  fill: #FFD814 !important;
 }
 
 .cart-badge {

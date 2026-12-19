@@ -31,7 +31,7 @@
                                 <ul class="list-marked-2 box-categories-list">
                                     <li><a [routerLink]="" (click)="setFilter('Fresh')"><img
                                                 src="assets/images/evaraa/breeze.png" alt="Fresh & Aquatic Accords"
-                                                width="368" height="420" /></a>
+                                                class="category-image" width="368" height="420" /></a>
                                         <h5 class="box-categories-title">Fresh &amp; Aquatic</h5>
                                     </li>
                                 </ul>
@@ -40,7 +40,7 @@
                                 <ul class="list-marked-2 box-categories-list">
                                     <li><a [routerLink]="" (click)="setFilter('Floral')"><img
                                                 src="assets/images/evaraa/belle.png" alt="Floral & Fruity Accords"
-                                                width="368" height="420" /></a>
+                                                width="368" height="420" class="category-image" /></a>
                                         <h5 class="box-categories-title">Floral &amp; Fruity</h5>
                                     </li>
                                 </ul>
@@ -49,15 +49,16 @@
                                 <ul class="list-marked-2 box-categories-list">
                                     <li><a [routerLink]="" (click)="setFilter('Woody')"><img
                                                 src="assets/images/evaraa/noir.png" alt="Woody & Amber Accords"
-                                                width="368" height="420" /></a>
+                                                width="368" height="420" class="category-image" /></a>
                                         <h5 class="box-categories-title">Woody &amp; Amber</h5>
                                     </li>
                                 </ul>
                             </div>
                         </div>
                     </div>
-                </div><a class="link-classic wow fadeInUp" [routerLink]="" (click)="setFilter('all')">Explore All
-                    Fragrances<span></span></a>
+                </div><a class="explore-fragrances-btn wow fadeInUp" [routerLink]="" (click)="setFilter('all')">
+                    Explore All Fragrances <span aria-hidden="true">&#8594;</span>
+                </a>
                 <!-- Owl Carousel-->
             </div>
         </section>

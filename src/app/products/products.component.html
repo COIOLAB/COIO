@@ -98,7 +98,7 @@
           <button
             *ngIf="getQuantity(card) === 0"
             type="button"
-            class="button button-secondary button-pipaluk add-to-cart-btn w-100"
+            class="add-to-cart-btn w-100"
             (click)="addToCart(card, $event)"
           >
             Add to Cart
@@ -110,7 +110,7 @@
               <span class="stepper-val">{{ getQuantity(card) }}</span>
               <button type="button" class="stepper-btn" aria-label="Increase quantity" (click)="increment(card, $event)">+</button>
             </div>
-            <button type="button" class="button button-secondary button-pipaluk flex-grow-1" (click)="openCart($event)">
+            <button type="button" class="view-cart-btn flex-grow-1" (click)="openCart($event)">
               View Cart
             </button>
           </div>
@@ -180,7 +180,7 @@
       <button
         *ngIf="getQuantity(modalItem) === 0"
         type="button"
-        class="button button-secondary button-pipaluk add-to-cart-btn w-100"
+        class="add-to-cart-btn w-100"
         (click)="addToCart(modalItem)"
       >
         Add {{ getActiveSize(modalItem).label }} to Cart
@@ -192,7 +192,7 @@
           <span class="stepper-val">{{ getQuantity(modalItem) }}</span>
           <button type="button" class="stepper-btn" (click)="increment(modalItem)">+</button>
         </div>
-        <button type="button" class="button button-secondary button-pipaluk flex-grow-1" (click)="closeModal(); openCart()">
+        <button type="button" class="view-cart-btn flex-grow-1" (click)="closeModal(); openCart()">
           View Cart
         </button>
       </div>

@@ -154,13 +154,19 @@
 .add-to-cart-btn:hover,
 .add-to-cart-btn:focus {
   background: var(--evaraa-amazon-yellow, #FFD814) !important;
-  border-color: var(--evaraa-amazon-yellow, #FFD814) !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  box-shadow: none !important;
   color: #111111 !important;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+  min-height: 44px;
+  padding: 10px 18px;
 }
 
 .add-to-cart-btn:hover {
   background: var(--evaraa-amazon-yellow-hover, #F7CA00) !important;
-  border-color: var(--evaraa-amazon-yellow-hover, #F7CA00) !important;
 }
 
 .product-card:hover {
@@ -292,7 +298,30 @@
   display: inline-flex;
   align-items: center;
   border: 2px solid var(--evaraa-gold, #c6a36a);
-  border-radius: 4px;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.view-cart-btn,
+.view-cart-btn:hover,
+.view-cart-btn:focus {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 10px 18px;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: var(--evaraa-amazon-yellow, #FFD814) !important;
+  box-shadow: none !important;
+  color: #111111 !important;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.view-cart-btn:hover {
+  background: var(--evaraa-amazon-yellow-hover, #F7CA00) !important;
 }
 
 .stepper-btn {
@@ -531,7 +560,7 @@
   box-sizing: border-box;
 }
 
-.in-cart-controls>.button {
+.in-cart-controls>.view-cart-btn {
   flex: 1 1 0;
   min-width: 0;
   min-height: 52px;
@@ -554,7 +583,7 @@
     width: 30px;
   }
 
-  .in-cart-controls>.button {
+  .in-cart-controls>.view-cart-btn {
     padding: 0 6px;
     font-size: 13px;
   }

@@ -80,18 +80,52 @@ export class OrderService {
     const order = this.buildOrderPayload(items, customer);
     const whatsappUrl = this.buildWhatsAppUrl(order);
 
+    const sheetConfigured = Boolean(ORDER_CONFIG.googleSheetsWebhookUrl);
+    let sheetLogged = false;
+    let sheetError: string | undefined;
     let firebaseLogged = false;
     let firebaseError: string | undefined;
 
+    if (sheetConfigured) {
+      try {
+        // Apps Script handles text/plain without a CORS preflight and returns
+        // Access-Control-Allow-Origin: * when deployed with "Who has access: Anyone".
+        const response = await fetch(ORDER_CONFIG.googleSheetsWebhookUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(order)
+        });
+        if (!response.ok) {
+          throw new Error(`Google Sheets webhook returned HTTP ${response.status}.`);
+        }
+        const payload = await response.json().catch(() => null) as { ok?: boolean; error?: string } | null;
+        if (!payload?.ok) {
+          throw new Error(payload?.error || 'Google Sheets webhook returned an unexpected response.');
+        }
+        sheetLogged = true;
+        console.info('[Google Sheets order logged]', { orderId: order.orderId, payload });
+      } catch (error) {
+        sheetError = error instanceof Error ? error.message : 'Unable to submit order to Google Sheets.';
+        console.error('[Google Sheets order request failed]', { orderId: order.orderId, error });
+      }
+    }
+
     try {
-      await this.firebaseService.setDocument('orders', order.orderId, {
+      const firebaseResponse = await this.firebaseService.setDocument('orders', order.orderId, {
         ...order,
         status: 'pending'
       });
       firebaseLogged = true;
+      console.info('[Firestore order write completed]', {
+        orderId: order.orderId,
+        response: firebaseResponse
+      });
     } catch (error) {
       firebaseError = error instanceof Error ? error.message : 'Unable to save order to Firebase.';
-      console.warn('Failed to save order in Firestore:', error);
+      console.error('[Firestore order write failed]', {
+        orderId: order.orderId,
+        error
+      });
     }
 
     this.openWhatsApp(whatsappUrl);
@@ -99,9 +133,11 @@ export class OrderService {
     return {
       order,
       whatsappUrl,
-      sheetConfigured: true,
-      sheetLogged: firebaseLogged,
-      sheetError: firebaseError
+      sheetConfigured,
+      sheetLogged,
+      sheetError,
+      firebaseLogged,
+      firebaseError
     };
   }
 

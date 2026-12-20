@@ -6,9 +6,23 @@
  * publicly for production order intake. Use a trusted backend with auth and
  * rate limiting. This script adds basic validation and formula-injection
  * mitigation only; it does not prevent public spam or prove an order is real.
+ *
+ * Deployment notes:
+ * - Create from inside the target Google Sheet (Extensions -> Apps Script), or
+ *   set Script Property `SPREADSHEET_ID` if deployed standalone.
+ * - Deploy as Web app with Execute as: "Me" and Who has access: "Anyone".
  */
 var SHEET_NAME = 'Orders';
 var MAX_FIELD_LENGTH = 2000;
+
+function getTargetSpreadsheet_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (ss) {
+    return ss;
+  }
+  var spreadsheetId = PropertiesService.getScriptProperties().getProperty('SPREADSHEET_ID');
+  return spreadsheetId ? SpreadsheetApp.openById(spreadsheetId) : null;
+}
 
 function plainText(value, maxLength) {
   var text = String(value == null ? '' : value).slice(0, maxLength || MAX_FIELD_LENGTH);
@@ -17,8 +31,19 @@ function plainText(value, maxLength) {
 }
 
 function doGet() {
+  var sheetReady = false;
+  try {
+    sheetReady = Boolean(getTargetSpreadsheet_());
+  } catch (_err) {
+    sheetReady = false;
+  }
+
   return ContentService
-    .createTextOutput(JSON.stringify({ status: 'ok', message: 'THE EVARAA Orders webhook is active' }))
+    .createTextOutput(JSON.stringify({
+      status: 'ok',
+      message: 'THE EVARAA Orders webhook is active',
+      sheetReady: sheetReady
+    }))
     .setMimeType(ContentService.MimeType.JSON);
 }
 
@@ -57,32 +82,45 @@ function doPost(e) {
       throw new Error('Invalid order total');
     }
 
-    var ss = SpreadsheetApp.getActiveSpreadsheet();
-    var sheet = ss.getSheetByName(SHEET_NAME);
-    if (!sheet) {
-      sheet = ss.insertSheet(SHEET_NAME);
-    }
+    var lock = LockService.getScriptLock();
+    lock.waitLock(10000);
+    try {
+      var ss = getTargetSpreadsheet_();
+      if (!ss) {
+        throw new Error('Spreadsheet is not linked');
+      }
 
-    if (sheet.getLastRow() === 0) {
+      var sheet = ss.getSheetByName(SHEET_NAME);
+      if (!sheet) {
+        sheet = ss.insertSheet(SHEET_NAME);
+      }
+
+      if (sheet.getLastRow() === 0) {
+        sheet.appendRow([
+          'Order ID', 'Timestamp', 'Customer Name', 'Phone', 'Delivery Address',
+          'Notes', 'Items', 'Total Qty', 'Total Amount (INR)', 'Status'
+        ]);
+        sheet.getRange(1, 1, 1, 10).setFontWeight('bold');
+      }
+
       sheet.appendRow([
-        'Order ID', 'Timestamp', 'Customer Name', 'Phone', 'Delivery Address',
-        'Notes', 'Items', 'Total Qty', 'Total Amount (INR)', 'Status'
+        orderId, timestamp || new Date().toISOString(), name, phone, address,
+        notes, summary, totalItems, totalAmount, 'New'
       ]);
-      sheet.getRange(1, 1, 1, 10).setFontWeight('bold');
+    } finally {
+      lock.releaseLock();
     }
-
-    sheet.appendRow([
-      orderId, timestamp || new Date().toISOString(), name, phone, address,
-      notes, summary, totalItems, totalAmount, 'New'
-    ]);
 
     return ContentService
       .createTextOutput(JSON.stringify({ ok: true, orderId: orderId }))
       .setMimeType(ContentService.MimeType.JSON);
   } catch (err) {
     // Avoid returning stack traces or spreadsheet details to untrusted callers.
+    var safeError = err && err.message === 'Spreadsheet is not linked'
+      ? 'Order sheet is not configured'
+      : 'Invalid order request';
     return ContentService
-      .createTextOutput(JSON.stringify({ ok: false, error: 'Invalid order request' }))
+      .createTextOutput(JSON.stringify({ ok: false, error: safeError }))
       .setMimeType(ContentService.MimeType.JSON);
   }
 }

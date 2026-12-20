@@ -214,6 +214,47 @@
   padding-top: 14px;
 }
 
+.upi-payment-panel {
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid #d9dce1;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.upi-payment-panel qrcode {
+  display: block;
+  width: max-content;
+  margin: 12px auto;
+  padding: 8px;
+  border: 1px solid #e5e7eb;
+  background: #fff;
+}
+
+.upi-payment-amount {
+  margin: 0 0 8px;
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.upi-id-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.upi-id-row code {
+  overflow-wrap: anywhere;
+}
+
+.utr-form {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #e5e7eb;
+}
+
 .checkout-heading {
   font-size: 15px;
   font-weight: 600;

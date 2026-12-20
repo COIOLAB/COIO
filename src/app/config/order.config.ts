@@ -11,7 +11,10 @@
  */
 export const ORDER_CONFIG = {
   whatsappNumber: '918097315540',
-  currencySymbol: '₹',
+  currencySymbol: '\u20B9',
   currencyCode: 'INR',
-  googleSheetsWebhookUrl: ''
+  googleSheetsWebhookUrl: '',
+  merchantUpiId: '',
+  merchantDisplayName: 'COIO',
+  paymentInstructions: 'Pay the exact amount using UPI, then submit your UTR. Your payment will be verified manually.'
 };

@@ -12,6 +12,9 @@ import { OrderService } from '../services/order.service';
 })
 export class CartComponent {
   readonly currencySymbol = ORDER_CONFIG.currencySymbol;
+  readonly paymentUpiId = ORDER_CONFIG.merchantUpiId;
+  readonly merchantDisplayName = ORDER_CONFIG.merchantDisplayName;
+  readonly paymentInstructions = ORDER_CONFIG.paymentInstructions;
   readonly items$ = this.cartService.items$;
   readonly isCartOpen$ = this.cartService.isCartOpen$;
   readonly totalCount$ = this.cartService.totalCount$;
@@ -25,6 +28,12 @@ export class CartComponent {
   };
 
   isSubmitting = false;
+  isPaymentSubmitting = false;
+  paymentSubmitted = false;
+  utr = '';
+  paymentError = '';
+  paymentSuccess = '';
+  paymentWhatsappUrl = '';
   formError = '';
   lastResult: OrderSubmissionResult | null = null;
 
@@ -68,6 +77,11 @@ export class CartComponent {
   startNewOrder(): void {
     this.lastResult = null;
     this.formError = '';
+    this.utr = '';
+    this.paymentError = '';
+    this.paymentSuccess = '';
+    this.paymentSubmitted = false;
+    this.paymentWhatsappUrl = '';
   }
 
   downloadCsv(): void {
@@ -103,8 +117,56 @@ export class CartComponent {
       const result = await this.orderService.submitOrder(items, this.customer);
       this.lastResult = result;
       this.cartService.clearCart();
+    } catch (error) {
+      this.formError = error instanceof Error ? error.message : 'Unable to place your order. Please try again.';
     } finally {
       this.isSubmitting = false;
+    }
+  }
+
+  async submitPaymentDetails(): Promise<void> {
+    if (!this.lastResult || this.isPaymentSubmitting || this.paymentSubmitted) {
+      return;
+    }
+
+    const utr = this.utr.trim();
+    if (!/^[A-Za-z0-9/-]{6,35}$/.test(utr)) {
+      this.paymentError = 'Enter a valid UTR or transaction reference (6–35 letters or numbers).';
+      return;
+    }
+
+    this.paymentError = '';
+    this.isPaymentSubmitting = true;
+    const whatsappWindow = window.open('about:blank', '_blank');
+    try {
+      const result = await this.orderService.submitPayment(
+        this.lastResult.order.orderId,
+        this.lastResult.paymentAccessToken,
+        utr
+      );
+      this.paymentSubmitted = true;
+      this.paymentSuccess = `Payment details submitted for manual verification. Amount: ${this.currencySymbol}${result.amount}.`;
+      this.paymentWhatsappUrl = this.orderService.buildPaymentWhatsAppUrl(
+        { ...this.lastResult.order, totalAmount: result.amount },
+        utr
+      );
+      if (whatsappWindow) {
+        whatsappWindow.location.href = this.paymentWhatsappUrl;
+      }
+    } catch (error) {
+      whatsappWindow?.close();
+      this.paymentError = error instanceof Error ? error.message : 'Unable to submit payment details. Please try again.';
+    } finally {
+      this.isPaymentSubmitting = false;
+    }
+  }
+
+  async copyText(value: string, label: string): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(value);
+      this.paymentSuccess = `${label} copied.`;
+    } catch {
+      this.paymentError = `Could not copy ${label.toLowerCase()}. Please copy it manually.`;
     }
   }
 

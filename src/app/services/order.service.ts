@@ -5,15 +5,15 @@ import {
   CustomerDetails,
   OrderItemPayload,
   OrderPayload,
+  PaymentSubmissionResult,
   OrderSubmissionResult
 } from '../models/cart.model';
-import { FirebaseService } from './firebase.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class OrderService {
-  constructor(private readonly firebaseService: FirebaseService) {}
+  constructor() {}
   buildOrderPayload(items: CartItem[], customer: CustomerDetails): OrderPayload {
     const now = new Date();
     const orderItems: OrderItemPayload[] = items.map(item => ({
@@ -76,33 +76,97 @@ export class OrderService {
     return `https://wa.me/${ORDER_CONFIG.whatsappNumber}?text=${encodeURIComponent(lines.join('\n'))}`;
   }
 
+  buildPaymentWhatsAppUrl(order: OrderPayload, utr: string): string {
+    const lines = [
+      'Payment Submitted - COIO',
+      '',
+      `Order ID: ${order.orderId}`,
+      `Customer Name: ${order.customerName}`,
+      `Customer Phone: ${order.customerPhone}`,
+      `Amount: ${ORDER_CONFIG.currencySymbol}${order.totalAmount}`,
+      'Payment Method: UPI',
+      `UTR Number: ${utr}`,
+      'Payment Status: SUBMITTED',
+      '',
+      'Please verify this payment manually.'
+    ];
+    return `https://wa.me/${ORDER_CONFIG.whatsappNumber}?text=${encodeURIComponent(lines.join('\n'))}`;
+  }
+
   async submitOrder(items: CartItem[], customer: CustomerDetails): Promise<OrderSubmissionResult> {
     const order = this.buildOrderPayload(items, customer);
-    const whatsappUrl = this.buildWhatsAppUrl(order);
-
-    let firebaseLogged = false;
-    let firebaseError: string | undefined;
-
-    try {
-      await this.firebaseService.setDocument('orders', order.orderId, {
-        ...order,
-        status: 'pending'
-      });
-      firebaseLogged = true;
-    } catch (error) {
-      firebaseError = error instanceof Error ? error.message : 'Unable to save order to Firebase.';
-      console.warn('Failed to save order in Firestore:', error);
+    if (!ORDER_CONFIG.googleSheetsWebhookUrl) {
+      throw new Error('Online order saving is not configured yet. Please contact COIO to place your order.');
+    }
+    if (!ORDER_CONFIG.merchantUpiId) {
+      throw new Error('UPI payment details are not configured yet. Please contact COIO to place your order.');
     }
 
-    this.openWhatsApp(whatsappUrl);
+    const paymentAccessToken = this.createPaymentAccessToken();
+    const response = await this.postToSheet({
+      action: 'createOrder',
+      order,
+      paymentAccessToken
+    });
+    if (!response.ok) {
+      throw new Error(response.error || 'Unable to save your order. Please try again.');
+    }
 
     return {
       order,
-      whatsappUrl,
+      whatsappUrl: '',
+      upiUri: this.buildUpiUri(order),
+      paymentAccessToken,
       sheetConfigured: true,
-      sheetLogged: firebaseLogged,
-      sheetError: firebaseError
+      sheetLogged: true
     };
+  }
+
+  async submitPayment(orderId: string, paymentAccessToken: string, utr: string): Promise<PaymentSubmissionResult> {
+    const response = await this.postToSheet({
+      action: 'submitPayment',
+      orderId,
+      paymentAccessToken,
+      utr: utr.trim()
+    });
+    if (!response.ok || typeof response.amount !== 'number' || typeof response.submittedAt !== 'string') {
+      throw new Error(response.error || 'Unable to submit payment details. Please try again.');
+    }
+    return { amount: response.amount, submittedAt: response.submittedAt };
+  }
+
+  private buildUpiUri(order: OrderPayload): string {
+    const params = new URLSearchParams({
+      pa: ORDER_CONFIG.merchantUpiId,
+      pn: ORDER_CONFIG.merchantDisplayName,
+      am: order.totalAmount.toFixed(2),
+      cu: ORDER_CONFIG.currencyCode,
+      tn: order.orderId
+    });
+    return `upi://pay?${params.toString()}`;
+  }
+
+  private createPaymentAccessToken(): string {
+    const bytes = new Uint8Array(32);
+    crypto.getRandomValues(bytes);
+    return Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+  }
+
+  private async postToSheet(payload: Record<string, unknown>): Promise<{
+    ok: boolean;
+    error?: string;
+    amount?: number;
+    submittedAt?: string;
+  }> {
+    const response = await fetch(ORDER_CONFIG.googleSheetsWebhookUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+    if (!response.ok) {
+      throw new Error('Unable to reach the order sheet. Please try again.');
+    }
+    return response.json();
   }
 
   downloadOrderCsv(order: OrderPayload): void {
@@ -155,7 +219,9 @@ export class OrderService {
     const yyyy = date.getFullYear();
     const mm = String(date.getMonth() + 1).padStart(2, '0');
     const dd = String(date.getDate()).padStart(2, '0');
-    const rand = Math.floor(1000 + Math.random() * 9000);
+    const random = new Uint32Array(1);
+    crypto.getRandomValues(random);
+    const rand = String(10000000 + (random[0] % 90000000));
     return `EVARAA-${yyyy}${mm}${dd}-${rand}`;
   }
 }

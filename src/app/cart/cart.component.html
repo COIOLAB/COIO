@@ -23,26 +23,47 @@
           Order ID: <strong>{{ lastResult.order.orderId }}</strong>
         </p>
 
-        <div class="alert alert-success py-2 px-3 small mb-2" *ngIf="lastResult.sheetLogged">
-          Order logged to your Google Sheet.
-        </div>
-        <div class="alert alert-warning py-2 px-3 small mb-2"
-          *ngIf="lastResult.sheetConfigured && !lastResult.sheetLogged">
-          Could not reach the Google Sheet webhook{{ lastResult.sheetError ? ': ' + lastResult.sheetError : '' }}. You
-          can still download the CSV below.
-        </div>
-        <div class="alert alert-info py-2 px-3 small mb-2" *ngIf="!lastResult.sheetConfigured">
-          WhatsApp opened with your order. Connect your Google Sheets Web App URL in
-          <code>order.config.ts</code> to auto-log orders, or download the Excel CSV below.
-        </div>
+        <section class="upi-payment-panel" aria-labelledby="upi-payment-heading">
+          <h6 id="upi-payment-heading">Pay by UPI</h6>
+          <p class="small mb-2">Order ID: <strong>{{ lastResult.order.orderId }}</strong></p>
+          <p class="upi-payment-amount">{{ currencySymbol }}{{ lastResult.order.totalAmount }}</p>
+          <p class="small mb-1">Pay to <strong>{{ merchantDisplayName }}</strong></p>
+          <div class="upi-id-row">
+            <code>{{ paymentUpiId }}</code>
+            <button type="button" class="btn btn-outline-secondary btn-sm"
+              (click)="copyText(paymentUpiId, 'UPI ID')">Copy UPI ID</button>
+          </div>
+          <qrcode [qrdata]="lastResult.upiUri" [width]="200" [errorCorrectionLevel]="'M'"
+            aria-label="Dynamic UPI payment QR code"></qrcode>
+          <a class="btn btn-success w-100 mb-2" [href]="lastResult.upiUri">Pay Now</a>
+          <button type="button" class="btn btn-outline-secondary btn-sm w-100 mb-2"
+            (click)="copyText(lastResult.upiUri, 'Payment link')">Copy payment link</button>
+          <p class="small text-muted">{{ paymentInstructions }}</p>
+
+          <form *ngIf="!paymentSubmitted" (ngSubmit)="submitPaymentDetails()" class="utr-form">
+            <h6>Submit your payment reference</h6>
+            <label class="small" for="upiOrderId">Order ID</label>
+            <input id="upiOrderId" class="form-control form-control-sm mb-2" [value]="lastResult.order.orderId" readonly />
+            <label class="small" for="upiOrderAmount">Order amount</label>
+            <input id="upiOrderAmount" class="form-control form-control-sm mb-2"
+              [value]="currencySymbol + lastResult.order.totalAmount" readonly />
+            <label class="small" for="upiUtr">UTR / transaction reference number</label>
+            <input id="upiUtr" name="upiUtr" class="form-control form-control-sm mb-2" [(ngModel)]="utr"
+              minlength="6" maxlength="35" pattern="[A-Za-z0-9/-]{6,35}" required autocomplete="off" />
+            <div class="alert alert-danger py-2 px-3 small" *ngIf="paymentError">{{ paymentError }}</div>
+            <button type="submit" class="btn btn-evaraa w-100" [disabled]="isPaymentSubmitting">
+              {{ isPaymentSubmitting ? 'Submitting…' : 'Submit Payment Details' }}
+            </button>
+          </form>
+
+          <div class="alert alert-info py-2 px-3 small mt-3" *ngIf="paymentSubmitted">
+            {{ paymentSuccess }} Payment is not confirmed until COIO verifies it.
+          </div>
+          <a *ngIf="paymentWhatsappUrl" class="btn btn-success w-100 mt-2" [href]="paymentWhatsappUrl"
+            target="_blank" rel="noopener">Notify COIO on WhatsApp</a>
+        </section>
 
         <div class="d-grid gap-2 mt-3">
-          <a class="btn btn-success" [href]="lastResult.whatsappUrl" target="_blank" rel="noopener">
-            Open WhatsApp Order Message
-          </a>
-          <button type="button" class="btn btn-outline-secondary btn-sm" (click)="downloadCsv()">
-            Download Order (.csv for Excel)
-          </button>
           <button type="button" class="btn btn-link btn-sm" (click)="startNewOrder(); browseProducts()">
             Continue Shopping
           </button>

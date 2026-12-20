@@ -45,7 +45,14 @@ export interface OrderPayload {
 export interface OrderSubmissionResult {
   order: OrderPayload;
   whatsappUrl: string;
+  upiUri: string;
+  paymentAccessToken: string;
   sheetConfigured: boolean;
   sheetLogged: boolean;
   sheetError?: string;
+}
+
+export interface PaymentSubmissionResult {
+  amount: number;
+  submittedAt: string;
 }

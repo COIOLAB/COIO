@@ -9496,7 +9496,8 @@ textarea.textarea-lg {
 }
 
 .footer-corporate-inset .list-marked li:before {
-	background: #b5863d;
+	background: var(--evaraa-text);
+
 }
 
 /**

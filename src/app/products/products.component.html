@@ -3,60 +3,64 @@
     <aside class="product-filter-sidebar" aria-label="Product filters">
       <div id="filter-buttons">
         <div class="product-filter-heading-row">
-          <h2 class="product-filter-heading">Filters</h2>
+          <div class="product-filter-title-group">
+            <h2 class="product-filter-heading">Filters</h2>
+            <button type="button" class="reset-filters-btn" (click)="resetFilters()">Reset filters</button>
+          </div>
           <button type="button" class="mobile-filter-toggle" aria-controls="product-filter-options"
             [attr.aria-expanded]="mobileFiltersOpen" (click)="mobileFiltersOpen = !mobileFiltersOpen">
             {{ mobileFiltersOpen ? 'Hide filters' : 'Show filters' }}
-            <span class="mobile-filter-current">{{ selectedAccord === 'all' ? 'All accords' : selectedAccord }}</span>
+            <span class="mobile-filter-current">{{ selectedAccords.length ? selectedAccords.length + ' accords selected' : 'All accords' }}</span>
           </button>
         </div>
         <div id="product-filter-options" class="product-filter-content" [class.mobile-open]="mobileFiltersOpen">
-        <button type="button" class="filter-section-toggle" aria-controls="accord-filter-options"
-          [attr.aria-expanded]="accordSectionOpen" (click)="accordSectionOpen = !accordSectionOpen">
-          <span>By Accords</span><span aria-hidden="true">{{ accordSectionOpen ? '−' : '+' }}</span>
-        </button>
-        <div id="accord-filter-options" class="filter-section-content" [hidden]="!accordSectionOpen">
-        <div class="category-filter-list" role="group" aria-label="Filter products by fragrance family">
-          <button type="button" class="category-filter-btn" [class.active]="selectedAccord === 'all'"
-            [attr.aria-pressed]="selectedAccord === 'all'" (click)="setAccordFilter('all')">All accords</button>
-          <button type="button" class="category-filter-btn" *ngFor="let accord of accordOptions"
-            [class.active]="selectedAccord === accord" [attr.aria-pressed]="selectedAccord === accord"
-            (click)="setAccordFilter(accord)">
-            <span class="accord-option-swatch" [style.--accord-color]="getAccordColor(accord)"></span>{{ accord }}
+          <button type="button" class="filter-section-toggle" aria-controls="accord-filter-options"
+            [attr.aria-expanded]="accordSectionOpen" (click)="accordSectionOpen = !accordSectionOpen">
+            <span>By Accords</span><span aria-hidden="true">{{ accordSectionOpen ? '−' : '+' }}</span>
           </button>
-        </div>
-        </div>
-        <button type="button" class="filter-section-toggle" aria-controls="gender-filter-options"
-          [attr.aria-expanded]="genderSectionOpen" (click)="genderSectionOpen = !genderSectionOpen">
-          <span>By Gender</span><span aria-hidden="true">{{ genderSectionOpen ? '−' : '+' }}</span>
-        </button>
-        <div id="gender-filter-options" class="filter-section-content" [hidden]="!genderSectionOpen">
-        <div class="category-filter-list" role="group" aria-label="Filter products by gender">
-          <button type="button" class="category-filter-btn" [class.active]="activeGenderFilter === 'all'"
-            [attr.aria-pressed]="activeGenderFilter === 'all'" (click)="setGenderFilter('all')">All genders</button>
-          <button type="button" class="category-filter-btn" [class.active]="activeGenderFilter === 'Men'"
-            [attr.aria-pressed]="activeGenderFilter === 'Men'" (click)="setGenderFilter('Men')">Men</button>
-          <button type="button" class="category-filter-btn" [class.active]="activeGenderFilter === 'Women'"
-            [attr.aria-pressed]="activeGenderFilter === 'Women'" (click)="setGenderFilter('Women')">Women</button>
-          <button type="button" class="category-filter-btn" [class.active]="activeGenderFilter === 'Unisex'"
-            [attr.aria-pressed]="activeGenderFilter === 'Unisex'" (click)="setGenderFilter('Unisex')">Unisex</button>
-        </div>
-        </div>
-        <button type="button" class="filter-section-toggle" aria-controls="price-filter-options"
-          [attr.aria-expanded]="priceSectionOpen" (click)="priceSectionOpen = !priceSectionOpen">
-          <span>By Price</span><span aria-hidden="true">{{ priceSectionOpen ? '−' : '+' }}</span>
-        </button>
-        <div id="price-filter-options" class="filter-section-content" [hidden]="!priceSectionOpen">
-        <label class="price-filter-label" for="product-price-filter">Up to {{ currencySymbol }}{{ priceFilter }}</label>
-        <input id="product-price-filter" class="price-filter-slider" type="range" min="0"
-          [max]="maxAvailablePrice" [value]="priceFilter" [disabled]="!maxAvailablePrice"
-          [style.--range-progress]="priceProgress + '%'" (input)="setPriceFilter($event)"
-          aria-label="Maximum product price" />
-        <div class="price-filter-limits">
-          <span>{{ currencySymbol }}0</span>
-          <span>{{ currencySymbol }}{{ maxAvailablePrice }}</span>
-        </div>
-        </div>
+          <div id="accord-filter-options" class="filter-section-content" [hidden]="!accordSectionOpen">
+            <div class="category-filter-list" role="group" aria-label="Filter products by fragrance family">
+              <button type="button" class="category-filter-btn" [class.active]="selectedAccords.length === 0"
+                [attr.aria-pressed]="selectedAccords.length === 0" (click)="selectedAccords = []">All accords</button>
+              <button type="button" class="category-filter-btn" *ngFor="let accord of accordOptions"
+                [class.active]="isAccordSelected(accord)" [attr.aria-pressed]="isAccordSelected(accord)"
+                (click)="setAccordFilter(accord)">
+                <span class="accord-option-swatch" [style.--accord-color]="getAccordColor(accord)"></span>{{ accord }}
+              </button>
+            </div>
+          </div>
+          <button type="button" class="filter-section-toggle" aria-controls="gender-filter-options"
+            [attr.aria-expanded]="genderSectionOpen" (click)="genderSectionOpen = !genderSectionOpen">
+            <span>By Gender</span><span aria-hidden="true">{{ genderSectionOpen ? '−' : '+' }}</span>
+          </button>
+          <div id="gender-filter-options" class="filter-section-content" [hidden]="!genderSectionOpen">
+            <div class="category-filter-list" role="group" aria-label="Filter products by gender">
+              <button type="button" class="category-filter-btn" [class.active]="selectedGenders.length === 0"
+                [attr.aria-pressed]="selectedGenders.length === 0" (click)="selectedGenders = []">All genders</button>
+              <button type="button" class="category-filter-btn" [class.active]="selectedGenders.includes('Male')"
+                [attr.aria-pressed]="selectedGenders.includes('Male')" (click)="setGenderFilter('Male')">Men</button>
+              <button type="button" class="category-filter-btn" [class.active]="selectedGenders.includes('Female')"
+                [attr.aria-pressed]="selectedGenders.includes('Female')" (click)="setGenderFilter('Female')">Women</button>
+              <button type="button" class="category-filter-btn" [class.active]="selectedGenders.includes('Unisex')"
+                [attr.aria-pressed]="selectedGenders.includes('Unisex')"
+                (click)="setGenderFilter('Unisex')">Unisex</button>
+            </div>
+          </div>
+          <button type="button" class="filter-section-toggle" aria-controls="price-filter-options"
+            [attr.aria-expanded]="priceSectionOpen" (click)="priceSectionOpen = !priceSectionOpen">
+            <span>By Price</span><span aria-hidden="true">{{ priceSectionOpen ? '−' : '+' }}</span>
+          </button>
+          <div id="price-filter-options" class="filter-section-content" [hidden]="!priceSectionOpen">
+            <label class="price-filter-label" for="product-price-filter">Up to {{ currencySymbol }}{{ priceFilter
+              }}</label>
+            <input id="product-price-filter" class="price-filter-slider" type="range" min="0" [max]="maxAvailablePrice"
+              [value]="priceFilter" [disabled]="!maxAvailablePrice" [style.--range-progress]="priceProgress + '%'"
+              (input)="setPriceFilter($event)" aria-label="Maximum product price" />
+            <div class="price-filter-limits">
+              <span>{{ currencySymbol }}0</span>
+              <span>{{ currencySymbol }}{{ maxAvailablePrice }}</span>
+            </div>
+          </div>
         </div>
       </div>
     </aside>
@@ -83,13 +87,13 @@
               [attr.aria-label]="'View image ' + (i + 1)"></button>
           </div>
 
-        <div class="product-badges">
-        <span class="accord-corner-badge" [style.--accord-color]="getAccordColor(card.dataName)"
-          [style.--badge-text]="getAccordTextColor(card.dataName)">{{ card.dataName }}</span>
-        </div>
-        <span class="gender-corner-badge" *ngIf="card.gender" [attr.aria-label]="card.gender" [title]="card.gender">
-          <span aria-hidden="true">{{ getGenderSymbol(card.gender) }}</span>{{ card.gender }}
-        </span>
+          <div class="product-badges">
+            <span class="accord-corner-badge" [style.--accord-color]="getAccordColor(card.dataName)"
+              [style.--badge-text]="getAccordTextColor(card.dataName)">{{ card.dataName }}</span>
+          </div>
+          <span class="gender-corner-badge" *ngIf="card.gender" [attr.aria-label]="card.gender" [title]="card.gender">
+            <span aria-hidden="true">{{ getGenderSymbol(card.gender) }}</span>
+          </span>
         </div>
 
         <div class="card-body d-flex flex-column p-3">
@@ -109,7 +113,11 @@
             </button>
           </div>
 
-          <p class="card-text small mb-2">{{ card.description }}</p>
+          <div class="product-accords" aria-label="Key accords">
+            <span class="product-accord-pill" *ngFor="let accord of card.accords | slice:0:3"
+              [style.--accord-color]="getAccordColor(accord)" [style.--accord-text]="getAccordTextColor(accord)">{{
+              accord }}</span>
+          </div>
 
           <div class="mt-auto">
             <button *ngIf="getQuantity(card) === 0" type="button" class="add-to-cart-btn w-100"
@@ -165,8 +173,8 @@
       <div class="insta-section-label">Key Accords</div>
       <div class="accords-list mb-3">
         <span class="accord-pill" *ngFor="let accord of modalItem.accords"
-          [style.--accord-color]="getAccordColor(accord)"
-          [style.--accord-text]="getAccordTextColor(accord)">{{ accord }}</span>
+          [style.--accord-color]="getAccordColor(accord)" [style.--accord-text]="getAccordTextColor(accord)">{{ accord
+          }}</span>
       </div>
 
       <div class="insta-section-label">Fragrance Notes</div>

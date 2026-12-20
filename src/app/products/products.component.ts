@@ -15,7 +15,7 @@ export interface CatalogItem {
   subtitle: string;
   description: string;
   dataName: 'Fresh' | 'Floral' | 'Woody' | 'Combo';
-  gender?: 'Men' | 'Women' | 'Unisex';
+  gender?: 'Male' | 'Female' | 'Unisex';
   images: string[];
   accords: string[];
   notes: {
@@ -29,8 +29,8 @@ export interface CatalogItem {
 const ACCORD_PROFILES: Record<string, string[]> = {
   'evaraa-icon': ['Powdery', 'Woody', 'Warm Spicy', 'Aromatic', 'Lavender', 'Vanilla', 'Fresh Spicy', 'Musky', 'Tobacco', 'Herbal'],
   'evaraa-noir': ['Leather', 'Fruity', 'Animalic', 'Sweet', 'Amber', 'Smoky', 'Warm Spicy', 'Woody'],
-  'evaraa-nomad': ['Fresh Spicy', 'Amber', 'Citrus', 'Aromatic', 'Musky', 'Woody', 'Lavender', 'Herbal', 'Warm Spicy'],
-  'evaraa-belle': ['White Floral', 'Tuberose', 'Floral', 'Animalic', 'Green'],
+  'evaraa-nomad': ['Fresh', 'Amber', 'Citrus', 'Aromatic', 'Musky', 'Woody', 'Lavender', 'Herbal', 'Warm Spicy'],
+  'evaraa-belle': ['White Floral', 'Floral', 'Tuberose', 'Animalic', 'Green'],
   'evaraa-allure': ['White Floral', 'Citrus', 'Sweet', 'Amber', 'Vanilla', 'Fruity', 'Powdery', 'Musky', 'Fresh'],
   'evaraa-aura': ['White Floral', 'Tuberose', 'Citrus', 'Animalic', 'Vanilla'],
   'evaraa-wanted': ['Vanilla', 'Woody', 'Fresh Spicy', 'Powdery', 'Fresh', 'Sweet'],
@@ -59,13 +59,14 @@ const ACCORD_ORDER = Object.keys(ACCORD_COLORS);
   styleUrls: ['./products.component.css']
 })
 export class ProductsComponent implements OnInit {
+[x: string]: any;
   readonly currencySymbol = ORDER_CONFIG.currencySymbol;
   readonly totalCount$ = this.cartService.totalCount$;
   readonly totalAmount$ = this.cartService.totalAmount$;
 
   activeFilter = 'all';
-  selectedAccord = 'all';
-  activeGenderFilter: 'all' | 'Men' | 'Women' | 'Unisex' = 'all';
+  selectedAccords: string[] = [];
+  selectedGenders: Array<'Male' | 'Female' | 'Unisex'> = [];
   priceFilter = 0;
   mobileFiltersOpen = false;
   accordSectionOpen = true;
@@ -125,23 +126,46 @@ export class ProductsComponent implements OnInit {
 
   setFilter(filter: string): void {
     this.activeFilter = filter;
-    this.selectedAccord = 'all';
+    this.selectedAccords = [];
     this.mobileFiltersOpen = false;
+  }
+
+  resetFilters(): void {
+    this.activeFilter = 'all';
+    this.selectedAccords = [];
+    this.selectedGenders = [];
+    this.priceFilter = this.maxAvailablePrice;
+    sessionStorage.removeItem('filter');
   }
 
   setAccordFilter(accord: string): void {
-    this.selectedAccord = accord;
-    this.activeFilter = 'all';
-    this.mobileFiltersOpen = false;
+    this.selectedAccords = this.selectedAccords.includes(accord)
+      ? this.selectedAccords.filter(selected => selected !== accord)
+      : [...this.selectedAccords, accord];
   }
 
-  setGenderFilter(filter: 'all' | 'Men' | 'Women' | 'Unisex'): void {
-    this.activeGenderFilter = filter;
-    this.mobileFiltersOpen = false;
+  isAccordSelected(accord: string): boolean {
+    return this.selectedAccords.includes(accord);
+  }
+
+  setGenderFilter(filter: 'Male' | 'Female' | 'Unisex'): void {
+    this.selectedGenders = this.selectedGenders.includes(filter)
+      ? this.selectedGenders.filter(selected => selected !== filter)
+      : [...this.selectedGenders, filter];
   }
 
   setPriceFilter(event: Event): void {
     this.priceFilter = Number((event.target as HTMLInputElement).value);
+    for (const card of this.cards) {
+      const affordableSizes = card.sizes
+        .map((size, index) => ({ size, index }))
+        .filter(option => option.size.price <= this.priceFilter)
+        .sort((a, b) => b.size.price - a.size.price);
+
+      if (affordableSizes.length) {
+        this.selectedSizeIndex[card.idBase] = affordableSizes[0].index;
+      }
+    }
   }
 
   get maxAvailablePrice(): number {
@@ -178,9 +202,9 @@ export class ProductsComponent implements OnInit {
 
   getGenderSymbol(gender: NonNullable<CatalogItem['gender']>): string {
     switch (gender) {
-      case 'Men': return '♂';
-      case 'Women': return '♀';
-      case 'Unisex': return '⚥';
+      case 'Male': return '\u2642';
+      case 'Female': return '\u2640';
+      case 'Unisex': return '\u26A5';
     }
   }
 
@@ -188,8 +212,8 @@ export class ProductsComponent implements OnInit {
     const maxPrice = this.priceFilter;
     return this.cards.filter(card =>
       (this.activeFilter === 'all' || card.dataName === this.activeFilter) &&
-      (this.selectedAccord === 'all' || card.accords.includes(this.selectedAccord)) &&
-      (this.activeGenderFilter === 'all' || card.gender === this.activeGenderFilter) &&
+      (!this.selectedAccords.length || this.selectedAccords.some(accord => card.accords.includes(accord))) &&
+      (!this.selectedGenders.length || (!!card.gender && this.selectedGenders.includes(card.gender))) &&
       card.sizes.some(size => size.price <= maxPrice)
     );
   }

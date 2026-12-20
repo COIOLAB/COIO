@@ -24,6 +24,33 @@
   font-weight: 700;
 }
 
+.product-filter-title-group {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.reset-filters-btn {
+  padding: 3px 0;
+  border: 0;
+  background: transparent;
+  color: #007185;
+  font: inherit;
+  font-size: 13px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.reset-filters-btn:hover {
+  color: #0c5968;
+}
+
+.reset-filters-btn:focus-visible {
+  outline: 2px solid #007185;
+  outline-offset: 2px;
+}
+
 .product-filter-subheading {
   margin: 18px 0 6px;
   color: #111111 !important;
@@ -416,6 +443,23 @@
   color: #000000 !important;
   font-size: 13px !important;
   line-height: 1.45;
+}
+
+.product-accords {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 14px;
+}
+
+.product-accord-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  background-color: var(--accord-color, #e6e6e6);
+  color: var(--accord-text, #111111);
+  font-size: 12px;
+  line-height: 1.4;
 }
 
 .product-card .card-title,

@@ -1,25 +1,84 @@
 .evaraa-navbar {
-  background-color: #fcf5f2 !important;
-  border-color: #eadbd4 !important;
+  background-color: #000000 !important;
+  border-color: #222222 !important;
+}
+
+.evaraa-navbar .navbar,
+.evaraa-navbar .navbar-collapse,
+.evaraa-navbar .navbar-nav,
+.evaraa-navbar .nav-item {
+  background-color: #000000 !important;
+}
+
+.evaraa-navbar .nav-link,
+.evaraa-navbar .nav-link.active-nav-tab {
+  color: #ffffff !important;
+}
+
+.evaraa-navbar .nav-link:hover,
+.evaraa-navbar .nav-link.active-nav-tab {
+  border-bottom-color: #FFD814 !important;
+}
+
+.evaraa-navbar .navbar-toggler {
+  border-color: #777777;
+  filter: invert(1);
+}
+
+.evaraa-navbar .navbar-toggler-icon {
+  filter: invert(1);
+}
+
+.evaraa-logo-img {
+  height: 55px;
+  width: auto;
+  object-fit: contain;
+  filter: invert(1);
 }
 
 .evaraa-navbar .nav-link {
-  color: #162e44 !important;
+  color: #ffffff !important;
   font-weight: 500;
-  transition: color 0.2s ease;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 13px;
+  border-bottom: 2px solid transparent;
+  transition: color 0.2s ease, border-color 0.2s ease;
 }
 
-.evaraa-navbar .nav-link:hover {
-  color: #b5863d !important;
+.evaraa-navbar .nav-link:hover,
+.evaraa-navbar .nav-link.active-nav-tab {
+  color: #FFD814 !important;
+  border-bottom-color: #FFD814;
+}
+
+.evaraa-navbar .nav-link:not(.active-nav-tab):hover {
+  background-color: #000000 !important;
+  color: #FFD814 !important;
+  border-bottom-color: #FFD814 !important;
+}
+
+.evaraa-navbar .nav-link.active-nav-tab,
+.evaraa-navbar .nav-link.active-nav-tab:hover {
+  background-color: #000000 !important;
+  border-bottom-color: #FFD814 !important;
+  color: #FFD814 !important;
 }
 
 .cart-nav-btn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: transparent;
-  border: none;
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 2px solid transparent !important;
   cursor: pointer;
+}
+
+.cart-nav-btn svg,
+.cart-nav-btn svg path {
+  color: #FFD814 !important;
+  fill: #FFD814 !important;
 }
 
 .cart-badge {
@@ -30,8 +89,8 @@
   height: 20px;
   padding: 0 6px;
   border-radius: 999px;
-  background-color: #b5863d;
-  color: #ffffff;
+  background-color: #FFD814;
+  color: #000000 !important;
   font-size: 11px;
   font-weight: 700;
   line-height: 1;

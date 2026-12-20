@@ -48,4 +48,6 @@ export interface OrderSubmissionResult {
   sheetConfigured: boolean;
   sheetLogged: boolean;
   sheetError?: string;
+  firebaseLogged: boolean;
+  firebaseError?: string;
 }

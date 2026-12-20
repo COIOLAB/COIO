@@ -1,7 +1,58 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, HostListener, OnInit } from '@angular/core';
 import { ORDER_CONFIG } from '../config/order.config';
 import { Product } from '../models/cart.model';
 import { CartService } from '../services/cart.service';
+import { FirebaseService } from '../services/firebase.service';
+
+export interface SizeOption {
+  label: string;
+  price: number;
+}
+
+export interface CatalogItem {
+  idBase: string;
+  orderSeq?: number;
+  title: string;
+  subtitle: string;
+  description: string;
+  dataName: 'Fresh' | 'Floral' | 'Woody' | 'Combo';
+  gender?: 'Male' | 'Female' | 'Unisex';
+  images: string[];
+  accords: string[];
+  notes: {
+    top: string;
+    middle: string;
+    base: string;
+  };
+  sizes: SizeOption[];
+}
+
+const ACCORD_PROFILES: Record<string, string[]> = {
+  'evaraa-icon': ['Powdery', 'Woody', 'Warm Spicy', 'Aromatic', 'Lavender', 'Vanilla', 'Fresh Spicy', 'Musky', 'Tobacco', 'Herbal'],
+  'evaraa-noir': ['Leather', 'Fruity', 'Animalic', 'Sweet', 'Amber', 'Smoky', 'Warm Spicy', 'Woody'],
+  'evaraa-nomad': ['Fresh', 'Amber', 'Citrus', 'Aromatic', 'Musky', 'Woody', 'Lavender', 'Herbal', 'Warm Spicy'],
+  'evaraa-belle': ['White Floral', 'Floral', 'Tuberose', 'Animalic', 'Green'],
+  'evaraa-allure': ['White Floral', 'Citrus', 'Sweet', 'Amber', 'Vanilla', 'Fruity', 'Powdery', 'Musky', 'Fresh'],
+  'evaraa-aura': ['White Floral', 'Tuberose', 'Citrus', 'Animalic', 'Vanilla'],
+  'evaraa-wanted': ['Vanilla', 'Woody', 'Fresh Spicy', 'Powdery', 'Fresh', 'Sweet'],
+  'evaraa-breeze': ['Aromatic', 'Green', 'Marine', 'Fresh Spicy', 'Lavender', 'Woody', 'Salty'],
+  'evaraa-sense': ['Fruity', 'Citrus', 'Aquatic', 'Fresh', 'Warm Spicy', 'Amber', 'Sweet', 'Animalic', 'Musky', 'Aromatic']
+};
+
+const ACCORD_COLORS: Record<string, string> = {
+  Sweet: '#FF4D8D', Powdery: '#B58BFF', Woody: '#A65E2E', Floral: '#FF5FA2',
+  Aromatic: '#00BFA6', Animalic: '#B56B3A', Citrus: '#DFFF00', 'Fresh Spicy': '#8BC34A',
+  Balsamic: '#C58A45', 'Warm Spicy': '#FF5722', Green: '#00C853', Fresh: '#40D9F2',
+  Musky: '#D6A6E8', 'Soft Spicy': '#FF8A65', Amber: '#FF9800', Fruity: '#FF3D2E',
+  Earthy: '#8D8060', 'White Floral': '#F5F5F5', Vanilla: '#FFF176', Rose: '#FF1493',
+  Herbal: '#66BB6A', Patchouli: '#827717', Lactonic: '#F8D7E8', Aldehydic: '#B3E5FC',
+  Aquatic: '#00BCD4', Smoky: '#8D8795', Leather: '#795548', Soapy: '#B2EBF2',
+  Violet: '#9C27B0', Ozonic: '#80DEEA', Lavender: '#967BB6', Tobacco: '#704214',
+  Marine: '#006994', Salty: '#A9C9D8', Tuberose: '#FFF0F5', 'Gift Set': '#D4AF37',
+  Spicy: '#C62828'
+};
+
+const ACCORD_ORDER = Object.keys(ACCORD_COLORS);
 
 @Component({
   selector: 'app-products',
@@ -9,118 +60,70 @@ import { CartService } from '../services/cart.service';
   styleUrls: ['./products.component.css']
 })
 export class ProductsComponent implements OnInit {
+[x: string]: any;
   readonly currencySymbol = ORDER_CONFIG.currencySymbol;
   readonly totalCount$ = this.cartService.totalCount$;
   readonly totalAmount$ = this.cartService.totalAmount$;
 
-  activeFilter: string = 'all';
+  activeFilter = 'all';
+  selectedAccords: string[] = [];
+  selectedGenders: Array<'Male' | 'Female' | 'Unisex'> = [];
+  priceFilter = 0;
+  mobileFiltersOpen = false;
+  accordSectionOpen = true;
+  genderSectionOpen = true;
+  priceSectionOpen = true;
+  selectedSizeIndex: Record<string, number> = {};
+  cardSlideIndex: Record<string, number> = {};
 
-  // Update `price` values (in INR) below to match your actual catalog pricing.
-  cards: Product[] = [
-    {
-      id: 'evaraa-breeze-50ml',
-      imgSrc: 'assets/images/evaraa/breeze.png',
-      title: 'Breeze • 50ml Eau De Parfum',
-      description: 'A fresh and aromatic composition blending marine coolness with herbs and woods.\nTop: Sea Water, Lavender, Mint, Green Notes, Rosemary, Calone, Coriander\nMiddle: Sandalwood, Neroli, Geranium, Jasmine\nBase: Musk, Oakmoss, Cedar, Tobacco, Ambergris\nAccord: Fresh • Citrus • Aquatic • Ozonic',
-      dataName: 'Fresh',
-      price: 799
-    },
-    {
-      id: 'evaraa-nomad-50ml',
-      imgSrc: 'assets/images/evaraa/nomad.png',
-      title: 'Nomad • 50ml Eau De Parfum',
-      description: 'An energetic blend of fresh citrus, warm spices and refined aromatic woods.\nTop: Calabrian Bergamot, Pepper\nMiddle: Sichuan Pepper, Lavender, Pink Pepper, Vetiver, Patchouli, Geranium, Elemi\nBase: Ambroxan, Cedar, Labdanum\nAccord: Fresh • Citrus • Aquatic • Ozonic',
-      dataName: 'Fresh',
-      price: 799
-    },
-    {
-      id: 'evaraa-sense-50ml',
-      imgSrc: 'assets/images/evaraa/sense.png',
-      title: 'Sense • 50ml Eau De Parfum',
-      description: 'Crisp fruits, watery accords, warm spice and musky driftwood finish.\nTop: Apple, Bergamot, Lemon, Cinnamon\nMiddle: Watery Notes, Plum, Orange Blossom, Cardamom\nBase: Ambergris, Musk, Patchouli, Driftwood\nAccord: Fresh • Citrus • Aquatic • Ozonic',
-      dataName: 'Fresh',
-      price: 799
-    },
-    {
-      id: 'evaraa-belle-50ml',
-      imgSrc: 'assets/images/evaraa/belle.png',
-      title: 'Belle • 50ml Eau De Parfum',
-      description: 'A rich and elegant white floral fragrance capturing timeless femininity.\nTop: Jasmine\nMiddle: Tuberose\nBase: Rangoon Creeper\nAccord: Floral • Fruity • Musky • Powdery',
-      dataName: 'Floral',
-      price: 799
-    },
-    {
-      id: 'evaraa-allure-50ml',
-      imgSrc: 'assets/images/evaraa/allure.png',
-      title: 'Allure • 50ml Eau De Parfum',
-      description: 'Vibrant pear & citrus opening into white florals and sensual bourbon vanilla.\nTop: Pear, Tangerine, Bergamot\nMiddle: Orange Blossom, Neroli Essence, Neroli, Jasmine Sambac\nBase: Bourbon Vanilla, Amber, White Musk, Benzoin\nAccord: Floral • Fruity • Musky • Powdery',
-      dataName: 'Floral',
-      price: 799
-    },
-    {
-      id: 'evaraa-aura-50ml',
-      imgSrc: 'assets/images/evaraa/aura.png',
-      title: 'Aura • 50ml Eau De Parfum',
-      description: 'Luminous white blooms resting on a warm, creamy vanilla and cedarwood base.\nTop: Orange Blossom, Bergamot\nMiddle: Tuberose, Indian Jasmine\nBase: Madagascar Vanilla, White Musk, Virginian Cedar\nAccord: Floral • Fruity • Musky • Powdery',
-      dataName: 'Floral',
-      price: 799
-    },
-    {
-      id: 'evaraa-icon-50ml',
-      imgSrc: 'assets/images/evaraa/icon.png',
-      title: 'Icon • 50ml Eau De Parfum',
-      description: 'A charismatic blend of aromatic spices, smoky tobacco and rich sandalwood.\nTop: Lavender, Cardamom, Bergamot, Artemisia\nMiddle: Tobacco, Cinnamon, Cedar, Iris\nBase: Vanilla, Musk, Sandalwood, Amber\nAccord: Woody • Smoky • Amber • Earthy',
-      dataName: 'Woody',
-      price: 799
-    },
-    {
-      id: 'evaraa-wanted-50ml',
-      imgSrc: 'assets/images/evaraa/wanted.png',
-      title: 'Wanted • 50ml Eau De Parfum',
-      description: 'A bold and addictive composition of spicy ginger warmth, rich woods and smooth vanilla.\nTop: Ginger\nMiddle: Woody Notes\nBase: Bourbon Vanilla\nAccord: Woody • Smoky • Amber • Earthy',
-      dataName: 'Woody',
-      price: 799
-    },
-    {
-      id: 'evaraa-noir-50ml',
-      imgSrc: 'assets/images/evaraa/noir.png',
-      title: 'Noir • 50ml Eau De Parfum',
-      description: 'Rich and sophisticated leather balanced with saffron spice, olibanum and deep amber.\nTop: Raspberry, Saffron, Thyme\nMiddle: Olibanum, Jasmine\nBase: Leather, Suede, Woody Notes, Amber\nAccord: Woody • Smoky • Amber • Earthy',
-      dataName: 'Woody',
-      price: 849
-    },
-    {
-      id: 'evaraa-combo-01',
-      imgSrc: 'assets/images/evaraa/combo-box.png',
-      title: 'Combo Set 01 • 3 x 20ml EDP',
-      description: 'A curated gift trio featuring Wanted (Woody), Nomad (Fresh) & Allure (Floral).\nInside: 3 x 20ml Eau De Parfum in THE EVARAA signature keepsake box.',
-      dataName: 'Combo',
-      price: 899
-    },
-    {
-      id: 'evaraa-combo-02',
-      imgSrc: 'assets/images/evaraa/combo-box.png',
-      title: 'Combo Set 02 • 3 x 20ml EDP',
-      description: 'A curated gift trio featuring Noir (Woody), Breeze (Fresh) & Aura (Floral).\nInside: 3 x 20ml Eau De Parfum in THE EVARAA signature keepsake box.',
-      dataName: 'Combo',
-      price: 899
-    },
-    {
-      id: 'evaraa-combo-03',
-      imgSrc: 'assets/images/evaraa/combo-box.png',
-      title: 'Combo Set 03 • 3 x 20ml EDP',
-      description: 'A curated gift trio featuring Icon (Woody), Sense (Fresh) & Belle (Floral).\nInside: 3 x 20ml Eau De Parfum in THE EVARAA signature keepsake box.',
-      dataName: 'Combo',
-      price: 899
-    }
-  ];
+  modalItem: CatalogItem | null = null;
+  modalSlideIndex = 0;
 
-  constructor(private readonly cartService: CartService) {}
+  cards: CatalogItem[] = [];
+
+  constructor(
+    private readonly cartService: CartService,
+    private readonly firebaseService: FirebaseService
+  ) { }
 
   ngOnInit(): void {
     this.ScrollToTop();
     const filter: string | null = sessionStorage.getItem('filter');
     this.activeFilter = filter ? filter : 'all';
+    this.loadFirebaseCatalog();
+  }
+
+  private async loadFirebaseCatalog(): Promise<void> {
+    try {
+      const remoteCards = await this.firebaseService.getCollection<CatalogItem>('products');
+      if (remoteCards.length) {
+        this.cards = remoteCards
+          .map((card, sourceIndex) => ({
+            ...card,
+            accords: ACCORD_PROFILES[card.idBase] ?? card.accords ?? [],
+            sourceIndex
+          }))
+          .sort((a, b) => {
+            const aOrder = a.orderSeq ?? Number.POSITIVE_INFINITY;
+            const bOrder = b.orderSeq ?? Number.POSITIVE_INFINITY;
+            return aOrder - bOrder || a.sourceIndex - b.sourceIndex;
+          })
+          .map(({ sourceIndex: _sourceIndex, ...card }) => card);
+        for (const card of this.cards) {
+          this.selectedSizeIndex[card.idBase] = card.sizes.length > 1 ? 1 : 0;
+          this.cardSlideIndex[card.idBase] = 0;
+        }
+        this.priceFilter = this.maxAvailablePrice;
+      }
+    } catch (error) {
+      // Keep the bundled catalog available if Firebase is not configured or offline.
+      console.warn('Firebase catalog unavailable; using local catalog.', error);
+    }
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscapeKey(): void {
+    this.closeModal();
   }
 
   ScrollToTop(): void {
@@ -132,35 +135,186 @@ export class ProductsComponent implements OnInit {
 
   setFilter(filter: string): void {
     this.activeFilter = filter;
+    this.selectedAccords = [];
+    this.mobileFiltersOpen = false;
   }
 
-  shouldShow(card: Product): boolean {
-    return this.activeFilter === 'all' || card.dataName === this.activeFilter;
+  resetFilters(): void {
+    this.activeFilter = 'all';
+    this.selectedAccords = [];
+    this.selectedGenders = [];
+    this.priceFilter = this.maxAvailablePrice;
+    sessionStorage.removeItem('filter');
   }
 
-  get filteredCards(): Product[] {
-    return this.activeFilter !== 'all'
-      ? this.cards.filter(e => e.dataName === this.activeFilter)
-      : this.cards;
+  setAccordFilter(accord: string): void {
+    this.selectedAccords = this.selectedAccords.includes(accord)
+      ? this.selectedAccords.filter(selected => selected !== accord)
+      : [...this.selectedAccords, accord];
   }
 
-  addToCart(product: Product): void {
-    this.cartService.addItem(product, 1);
+  isAccordSelected(accord: string): boolean {
+    return this.selectedAccords.includes(accord);
   }
 
-  increment(productId: string): void {
-    this.cartService.increment(productId);
+  setGenderFilter(filter: 'Male' | 'Female' | 'Unisex'): void {
+    this.selectedGenders = this.selectedGenders.includes(filter)
+      ? this.selectedGenders.filter(selected => selected !== filter)
+      : [...this.selectedGenders, filter];
   }
 
-  decrement(productId: string): void {
-    this.cartService.decrement(productId);
+  setPriceFilter(event: Event): void {
+    this.priceFilter = Number((event.target as HTMLInputElement).value);
+    for (const card of this.cards) {
+      const affordableSizes = card.sizes
+        .map((size, index) => ({ size, index }))
+        .filter(option => option.size.price <= this.priceFilter)
+        .sort((a, b) => b.size.price - a.size.price);
+
+      if (affordableSizes.length) {
+        this.selectedSizeIndex[card.idBase] = affordableSizes[0].index;
+      }
+    }
   }
 
-  getQuantity(productId: string): number {
-    return this.cartService.getQuantity(productId);
+  get maxAvailablePrice(): number {
+    return this.cards.reduce(
+      (max, card) => Math.max(max, ...card.sizes.map(size => size.price)),
+      0
+    );
   }
 
-  openCart(): void {
+  get priceProgress(): number {
+    return this.maxAvailablePrice
+      ? (this.priceFilter / this.maxAvailablePrice) * 100
+      : 0;
+  }
+
+  get accordOptions(): string[] {
+    const available = new Set(this.cards.flatMap(card => card.accords || []));
+    const ordered = ACCORD_ORDER.filter(accord => available.has(accord));
+    const additional = [...available].filter(accord => !ACCORD_ORDER.includes(accord)).sort();
+    return [...ordered, ...additional];
+  }
+
+  getAccordColor(accord: string): string {
+    return ACCORD_COLORS[accord] ?? '#E6E6E6';
+  }
+
+  getAccordTextColor(accord: string): string {
+    const hex = this.getAccordColor(accord).replace('#', '');
+    const red = parseInt(hex.slice(0, 2), 16);
+    const green = parseInt(hex.slice(2, 4), 16);
+    const blue = parseInt(hex.slice(4, 6), 16);
+    return (red * 299 + green * 587 + blue * 114) / 1000 >= 150 ? '#111111' : '#FFFFFF';
+  }
+
+  getGenderSymbol(gender: NonNullable<CatalogItem['gender']>): string {
+    switch (gender) {
+      case 'Male': return '\u2642';
+      case 'Female': return '\u2640';
+      case 'Unisex': return '\u26A5';
+    }
+  }
+
+  get filteredCards(): CatalogItem[] {
+    const maxPrice = this.priceFilter;
+    return this.cards.filter(card =>
+      (this.activeFilter === 'all' || card.dataName === this.activeFilter) &&
+      (!this.selectedAccords.length || this.selectedAccords.some(accord => card.accords.includes(accord))) &&
+      (!this.selectedGenders.length || (!!card.gender && this.selectedGenders.includes(card.gender))) &&
+      card.sizes.some(size => size.price <= maxPrice)
+    );
+  }
+
+  getActiveSize(item: CatalogItem): SizeOption {
+    const idx = this.selectedSizeIndex[item.idBase] ?? 0;
+    return item.sizes[idx] || item.sizes[0];
+  }
+
+  selectSize(item: CatalogItem, index: number, event?: Event): void {
+    event?.stopPropagation();
+    this.selectedSizeIndex[item.idBase] = index;
+  }
+
+  getProductId(item: CatalogItem): string {
+    const size = this.getActiveSize(item);
+    return `${item.idBase}-${size.label.replace(/\s+/g, '').toLowerCase()}`;
+  }
+
+  private toCartProduct(item: CatalogItem): Product {
+    const size = this.getActiveSize(item);
+    return {
+      id: this.getProductId(item),
+      imgSrc: item.images[0],
+      title: `${item.title} (${size.label})`,
+      description: item.description,
+      dataName: item.dataName,
+      price: size.price
+    };
+  }
+
+  getCardSlide(item: CatalogItem): number {
+    return this.cardSlideIndex[item.idBase] ?? 0;
+  }
+
+  prevCardImage(item: CatalogItem, event: Event): void {
+    event.stopPropagation();
+    const current = this.getCardSlide(item);
+    this.cardSlideIndex[item.idBase] = (current - 1 + item.images.length) % item.images.length;
+  }
+
+  nextCardImage(item: CatalogItem, event: Event): void {
+    event.stopPropagation();
+    const current = this.getCardSlide(item);
+    this.cardSlideIndex[item.idBase] = (current + 1) % item.images.length;
+  }
+
+  setCardImage(item: CatalogItem, index: number, event: Event): void {
+    event.stopPropagation();
+    this.cardSlideIndex[item.idBase] = index;
+  }
+
+  openModal(item: CatalogItem): void {
+    this.modalItem = item;
+    this.modalSlideIndex = this.getCardSlide(item);
+  }
+
+  closeModal(): void {
+    this.modalItem = null;
+  }
+
+  prevModalSlide(): void {
+    if (!this.modalItem) return;
+    this.modalSlideIndex = (this.modalSlideIndex - 1 + this.modalItem.images.length) % this.modalItem.images.length;
+  }
+
+  nextModalSlide(): void {
+    if (!this.modalItem) return;
+    this.modalSlideIndex = (this.modalSlideIndex + 1) % this.modalItem.images.length;
+  }
+
+  addToCart(item: CatalogItem, event?: Event): void {
+    event?.stopPropagation();
+    this.cartService.addItem(this.toCartProduct(item), 1);
+  }
+
+  increment(item: CatalogItem, event?: Event): void {
+    event?.stopPropagation();
+    this.cartService.increment(this.getProductId(item));
+  }
+
+  decrement(item: CatalogItem, event?: Event): void {
+    event?.stopPropagation();
+    this.cartService.decrement(this.getProductId(item));
+  }
+
+  getQuantity(item: CatalogItem): number {
+    return this.cartService.getQuantity(this.getProductId(item));
+  }
+
+  openCart(event?: Event): void {
+    event?.stopPropagation();
     this.cartService.openCart();
   }
 }

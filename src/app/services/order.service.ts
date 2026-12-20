@@ -7,11 +7,13 @@ import {
   OrderPayload,
   OrderSubmissionResult
 } from '../models/cart.model';
+import { FirebaseService } from './firebase.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class OrderService {
+  constructor(private readonly firebaseService: FirebaseService) {}
   buildOrderPayload(items: CartItem[], customer: CustomerDetails): OrderPayload {
     const now = new Date();
     const orderItems: OrderItemPayload[] = items.map(item => ({
@@ -71,34 +73,59 @@ export class OrderService {
       `*Total Amount:* ${ORDER_CONFIG.currencySymbol}${order.totalAmount}`
     );
 
-    const encodedText = encodeURIComponent(lines.join('\n'));
-    return `https://wa.me/${ORDER_CONFIG.whatsappNumber}?text=${encodedText}`;
+    return `https://wa.me/${ORDER_CONFIG.whatsappNumber}?text=${encodeURIComponent(lines.join('\n'))}`;
   }
 
   async submitOrder(items: CartItem[], customer: CustomerDetails): Promise<OrderSubmissionResult> {
     const order = this.buildOrderPayload(items, customer);
     const whatsappUrl = this.buildWhatsAppUrl(order);
-    const webhookUrl = ORDER_CONFIG.googleSheetsWebhookUrl.trim();
 
+    const sheetConfigured = Boolean(ORDER_CONFIG.googleSheetsWebhookUrl);
     let sheetLogged = false;
     let sheetError: string | undefined;
+    let firebaseLogged = false;
+    let firebaseError: string | undefined;
 
-    if (webhookUrl) {
+    if (sheetConfigured) {
       try {
-        // Use text/plain + no-cors so Google Apps Script Web App accepts POST without a CORS preflight failure.
-        await fetch(webhookUrl, {
+        // Apps Script handles text/plain without a CORS preflight and returns
+        // Access-Control-Allow-Origin: * when deployed with "Who has access: Anyone".
+        const response = await fetch(ORDER_CONFIG.googleSheetsWebhookUrl, {
           method: 'POST',
-          mode: 'no-cors',
-          keepalive: true,
-          headers: {
-            'Content-Type': 'text/plain;charset=utf-8'
-          },
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(order)
         });
+        if (!response.ok) {
+          throw new Error(`Google Sheets webhook returned HTTP ${response.status}.`);
+        }
+        const payload = await response.json().catch(() => null) as { ok?: boolean; error?: string } | null;
+        if (!payload?.ok) {
+          throw new Error(payload?.error || 'Google Sheets webhook returned an unexpected response.');
+        }
         sheetLogged = true;
-      } catch (err) {
-        sheetError = err instanceof Error ? err.message : 'Failed to reach Google Sheets webhook';
+        console.info('[Google Sheets order logged]', { orderId: order.orderId, payload });
+      } catch (error) {
+        sheetError = error instanceof Error ? error.message : 'Unable to submit order to Google Sheets.';
+        console.error('[Google Sheets order request failed]', { orderId: order.orderId, error });
       }
+    }
+
+    try {
+      const firebaseResponse = await this.firebaseService.setDocument('orders', order.orderId, {
+        ...order,
+        status: 'pending'
+      });
+      firebaseLogged = true;
+      console.info('[Firestore order write completed]', {
+        orderId: order.orderId,
+        response: firebaseResponse
+      });
+    } catch (error) {
+      firebaseError = error instanceof Error ? error.message : 'Unable to save order to Firebase.';
+      console.error('[Firestore order write failed]', {
+        orderId: order.orderId,
+        error
+      });
     }
 
     this.openWhatsApp(whatsappUrl);
@@ -106,9 +133,11 @@ export class OrderService {
     return {
       order,
       whatsappUrl,
-      sheetConfigured: Boolean(webhookUrl),
+      sheetConfigured,
       sheetLogged,
-      sheetError
+      sheetError,
+      firebaseLogged,
+      firebaseError
     };
   }
 

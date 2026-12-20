@@ -3,27 +3,12 @@
 
         <!-- Swiper-->
         <div id="carouselExampleCaptions" class="carousel slide" data-bs-ride="carousel">
-            <div class="carousel-indicators">
-                <button type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide-to="0" class="active"
-                    aria-current="true" aria-label="Slide 1"></button>
-                <button type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide-to="1"
-                    aria-label="Slide 2"></button>
-                <button type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide-to="2"
-                    aria-label="Slide 3"></button>
-            </div>
             <div class="carousel-inner">
                 <div class="carousel-item active">
-                    <img src="assets/images/evaraa/hero-cover.png" class="d-block w-100"
+                    <img src="assets/images/evaraa/hero-cover2.png" class="d-block w-100"
                         alt="THE EVARAA Lifestyle - Define Your Aura">
                 </div>
-                <div class="carousel-item">
-                    <img src="assets/images/evaraa/hero-bottles.png" class="d-block w-100"
-                        alt="THE EVARAA Eau De Parfum Bottles & Packaging">
-                </div>
-                <div class="carousel-item">
-                    <img src="assets/images/evaraa/hero-combo.png" class="d-block w-100"
-                        alt="THE EVARAA Combo Box Gift Sets">
-                </div>
+
             </div>
             <button class="carousel-control-prev" type="button" data-bs-target="#carouselExampleCaptions"
                 data-bs-slide="prev">
@@ -46,7 +31,7 @@
                                 <ul class="list-marked-2 box-categories-list">
                                     <li><a [routerLink]="" (click)="setFilter('Fresh')"><img
                                                 src="assets/images/evaraa/breeze.png" alt="Fresh & Aquatic Accords"
-                                                width="368" height="420" /></a>
+                                                class="category-image" width="368" height="420" /></a>
                                         <h5 class="box-categories-title">Fresh &amp; Aquatic</h5>
                                     </li>
                                 </ul>
@@ -55,7 +40,7 @@
                                 <ul class="list-marked-2 box-categories-list">
                                     <li><a [routerLink]="" (click)="setFilter('Floral')"><img
                                                 src="assets/images/evaraa/belle.png" alt="Floral & Fruity Accords"
-                                                width="368" height="420" /></a>
+                                                width="368" height="420" class="category-image" /></a>
                                         <h5 class="box-categories-title">Floral &amp; Fruity</h5>
                                     </li>
                                 </ul>
@@ -64,15 +49,16 @@
                                 <ul class="list-marked-2 box-categories-list">
                                     <li><a [routerLink]="" (click)="setFilter('Woody')"><img
                                                 src="assets/images/evaraa/noir.png" alt="Woody & Amber Accords"
-                                                width="368" height="420" /></a>
+                                                width="368" height="420" class="category-image" /></a>
                                         <h5 class="box-categories-title">Woody &amp; Amber</h5>
                                     </li>
                                 </ul>
                             </div>
                         </div>
                     </div>
-                </div><a class="link-classic wow fadeInUp" [routerLink]="" (click)="setFilter('all')">Explore All
-                    Fragrances<span></span></a>
+                </div><a class="explore-fragrances-btn wow fadeInUp" [routerLink]="" (click)="setFilter('all')">
+                    Explore All Fragrances <span aria-hidden="true">&#8594;</span>
+                </a>
                 <!-- Owl Carousel-->
             </div>
         </section>

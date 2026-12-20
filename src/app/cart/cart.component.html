@@ -23,17 +23,11 @@
           Order ID: <strong>{{ lastResult.order.orderId }}</strong>
         </p>
 
-        <div class="alert alert-success py-2 px-3 small mb-2" *ngIf="lastResult.sheetLogged">
-          Order logged to your Google Sheet.
+        <div class="alert alert-success py-2 px-3 small mb-2" *ngIf="lastResult.firebaseLogged">
+          Order placed successfully!
         </div>
-        <div class="alert alert-warning py-2 px-3 small mb-2"
-          *ngIf="lastResult.sheetConfigured && !lastResult.sheetLogged">
-          Could not reach the Google Sheet webhook{{ lastResult.sheetError ? ': ' + lastResult.sheetError : '' }}. You
-          can still download the CSV below.
-        </div>
-        <div class="alert alert-info py-2 px-3 small mb-2" *ngIf="!lastResult.sheetConfigured">
-          WhatsApp opened with your order. Connect your Google Sheets Web App URL in
-          <code>order.config.ts</code> to auto-log orders, or download the Excel CSV below.
+        <div class="alert alert-warning py-2 px-3 small mb-2" *ngIf="!lastResult.firebaseLogged">
+          Could not placed the order {{ lastResult.firebaseError ? ': ' + lastResult.firebaseError : '' }}.
         </div>
 
         <div class="d-grid gap-2 mt-3">
@@ -51,7 +45,7 @@
 
       <!-- Empty cart state -->
       <div class="cart-empty" *ngIf="!lastResult && items.length === 0">
-        <p class="mb-3 text-muted">Your cart is currently empty.</p>
+        <p class="mb-3 text-xl-left">Your cart is currently empty.</p>
         <button type="button" class="btn btn-evaraa" (click)="browseProducts()">
           Browse Products
         </button>
@@ -128,7 +122,7 @@
               placeholder="Any custom request or gift note" [(ngModel)]="customer.notes" />
           </div>
 
-          <div class="alert alert-danger py-2 px-3 small mb-2" *ngIf="formError">
+          <div class="alert alert-warning py-2 px-3 small mb-2" *ngIf="formError">
             {{ formError }}
           </div>
 

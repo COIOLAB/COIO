@@ -3,8 +3,11 @@
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
+    "prestart": "node scripts/load-env.js",
     "start": "ng serve",
+    "prebuild": "node scripts/load-env.js",
     "build": "ng build",
+    "prewatch": "node scripts/load-env.js",
     "watch": "ng build --watch --configuration development",
     "test": "ng test"
   },
@@ -26,6 +29,7 @@
     "angular-font-awesome": "^3.1.2",
     "bootstrap": "^5.3.2",
     "bootstrap-icons": "^1.11.3",
+    "firebase": "^10.14.1",
     "font-awesome": "^4.7.0",
     "jquery": "^3.7.1",
     "ng2-pdf-viewer": "^10.3.4",
@@ -40,6 +44,7 @@
     "@angular/compiler-cli": "^16.2.0",
     "@angular/localize": "^16.2.0",
     "@types/jasmine": "~4.3.0",
+    "firebase-admin": "^14.6.0",
     "jasmine-core": "~4.6.0",
     "karma": "~6.4.0",
     "karma-chrome-launcher": "~3.2.0",

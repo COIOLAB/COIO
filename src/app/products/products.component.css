@@ -18,27 +18,33 @@
 }
 
 .product-filter-heading {
-  margin: 0 0 12px;
+  margin: 0 !important;
   color: #0f1111 !important;
-  font-size: 18px;
-  font-weight: 700;
+  font-size: 18px !important;
+  font-weight: 700 !important;
+  line-height: 1.25 !important;
 }
 
 .product-filter-title-group {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: 12px;
+  min-width: 0;
 }
 
 .reset-filters-btn {
-  padding: 3px 0;
-  border: 0;
-  background: transparent;
-  color: #007185;
-  font: inherit;
-  font-size: 13px;
-  text-decoration: underline;
+  flex: 0 0 auto;
+  margin: 0 0 0 auto !important;
+  padding: 2px 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: #007185 !important;
+  font: inherit !important;
+  font-size: 13px !important;
+  line-height: 1.25 !important;
+  text-decoration: underline !important;
+  white-space: nowrap;
   cursor: pointer;
 }
 

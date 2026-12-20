@@ -11,6 +11,7 @@ export interface SizeOption {
 
 export interface CatalogItem {
   idBase: string;
+  orderSeq?: number;
   title: string;
   subtitle: string;
   description: string;
@@ -96,10 +97,18 @@ export class ProductsComponent implements OnInit {
     try {
       const remoteCards = await this.firebaseService.getCollection<CatalogItem>('products');
       if (remoteCards.length) {
-        this.cards = remoteCards.map(card => ({
-          ...card,
-          accords: ACCORD_PROFILES[card.idBase] ?? card.accords ?? []
-        }));
+        this.cards = remoteCards
+          .map((card, sourceIndex) => ({
+            ...card,
+            accords: ACCORD_PROFILES[card.idBase] ?? card.accords ?? [],
+            sourceIndex
+          }))
+          .sort((a, b) => {
+            const aOrder = a.orderSeq ?? Number.POSITIVE_INFINITY;
+            const bOrder = b.orderSeq ?? Number.POSITIVE_INFINITY;
+            return aOrder - bOrder || a.sourceIndex - b.sourceIndex;
+          })
+          .map(({ sourceIndex: _sourceIndex, ...card }) => card);
         for (const card of this.cards) {
           this.selectedSizeIndex[card.idBase] = card.sizes.length > 1 ? 1 : 0;
           this.cardSlideIndex[card.idBase] = 0;

@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { initializeApp, FirebaseApp } from 'firebase/app';
+import { getAuth } from 'firebase/auth';
 import {
   Firestore, getFirestore, collection, getDocs, doc, getDoc,
   setDoc, deleteDoc, CollectionReference, DocumentData
@@ -10,6 +11,11 @@ import { environment } from '../../environments/environment';
 export class FirebaseService {
   private readonly app: FirebaseApp;
   readonly db: Firestore;
+
+  /** Current Firebase Authentication UID, or null until the customer signs in. */
+  get currentUserUid(): string | null {
+    return getAuth(this.app).currentUser?.uid ?? null;
+  }
 
   constructor() {
     this.app = initializeApp(environment.firebase);

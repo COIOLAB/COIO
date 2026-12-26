@@ -26,7 +26,7 @@
         <div class="alert alert-success py-2 px-3 small mb-2" *ngIf="lastResult.firebaseLogged">
           Order Placed successfully.
         </div>
-        <!-- <div class="alert alert-warning py-2 px-3 small mb-2" *ngIf="!lastResult.firebaseLogged">
+        <div class="alert alert-warning py-2 px-3 small mb-2" *ngIf="!lastResult.firebaseLogged">
           Could not save the order to Firebase{{ lastResult.firebaseError ? ': ' + lastResult.firebaseError : '' }}.
         </div>
         <div class="alert alert-success py-2 px-3 small mb-2" *ngIf="lastResult.sheetLogged">
@@ -36,7 +36,7 @@
           *ngIf="lastResult.sheetConfigured && !lastResult.sheetLogged">
           Could not log the order to Google Sheets{{ lastResult.sheetError ? ': ' + lastResult.sheetError : '' }}. You
           can still download the CSV below.
-        </div> -->
+        </div>
         <!-- <div class="alert alert-info py-2 px-3 small mb-2" *ngIf="!lastResult.sheetConfigured">
           WhatsApp opened with your order. Connect your Google Sheets Web App URL in
           <code>order.config.ts</code> to auto-log orders, or download the Excel CSV below.

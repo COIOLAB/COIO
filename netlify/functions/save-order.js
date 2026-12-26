@@ -61,7 +61,7 @@ function getOrdersCollection() {
     projectId: serviceAccount.project_id
   });
 
-  return getFirestore(app, 'default').collection('orders');
+  return getFirestore(app).collection('orders');
 }
 
 exports.handler = async event => {
@@ -102,7 +102,11 @@ exports.handler = async event => {
     });
 
     return jsonResponse(200, { ok: true, orderId: order.orderId });
-  } catch {
+  } catch (error) {
+    console.error('[save-order] Firestore write failed', {
+      code: error && typeof error.code === 'string' ? error.code : undefined,
+      message: error instanceof Error ? error.message : 'Unknown Firestore error.'
+    });
     return jsonResponse(500, { ok: false, error: 'Unable to save the order to Firebase.' });
   }
 };

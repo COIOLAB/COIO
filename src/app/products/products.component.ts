@@ -54,7 +54,7 @@ export class ProductsComponent implements OnInit {
   constructor(
     private readonly cartService: CartService,
     private readonly firebaseService: FirebaseService
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.scrollToTop();

@@ -121,7 +121,7 @@ export class OrderService {
       console.info('[Firestore order write completed]', { orderId: order.orderId });
     } catch (error) {
       firebaseError = error instanceof Error ? error.message : 'Unable to save order to Firebase.';
-      console.error('[Firestore order write failed]', { orderId: order.orderId, error: firebaseError });
+      console.error('[Firestore order write failed]', { orderId: order.orderId, error });
     }
 
     this.openWhatsApp(whatsappUrl);

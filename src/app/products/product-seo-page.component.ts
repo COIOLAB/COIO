@@ -138,15 +138,17 @@ export class ProductSeoPageComponent implements OnInit, OnDestroy {
         type: 'product',
         structuredData: {
           '@context': 'https://schema.org',
-          ...productData,
-          breadcrumb: {
-            '@type': 'BreadcrumbList',
-            itemListElement: [
-              { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://theevaraalifestyle.com/' },
-              { '@type': 'ListItem', position: 2, name: 'Fragrances', item: 'https://theevaraalifestyle.com/products' },
-              { '@type': 'ListItem', position: 3, name: item.title, item: url }
-            ]
-          }
+          '@graph': [
+            productData,
+            {
+              '@type': 'BreadcrumbList',
+              itemListElement: [
+                { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://theevaraalifestyle.com/' },
+                { '@type': 'ListItem', position: 2, name: 'Fragrances', item: 'https://theevaraalifestyle.com/products' },
+                { '@type': 'ListItem', position: 3, name: item.title, item: url }
+              ]
+            }
+          ]
         }
       });
     } catch (error) {

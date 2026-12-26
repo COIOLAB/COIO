@@ -32,7 +32,9 @@
         <img
           [src]="item.images[slideIndex]"
           [alt]="item.title + ' image ' + (slideIndex + 1)"
-          class="detail-main-img" />
+          class="detail-main-img"
+          [style.transform]="slideIndex == 0 ? 'scale(1.5)' : 'scale(1)'"
+           />
 
         <button
           *ngIf="item.images.length > 1"

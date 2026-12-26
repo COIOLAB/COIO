@@ -35,7 +35,7 @@ export class SeoService {
   }
 
   updatePage(data: SeoPageData): void {
-    const description = data.description.trim().replace(/\\s+/g, ' ').slice(0, 160);
+    const description = data.description.trim().replace(/\s+/g, ' ').slice(0, 160);
     this.title.setTitle(data.title);
     this.meta.updateTag({ name: 'description', content: description });
     this.meta.updateTag({ name: 'robots', content: data.robots || 'index, follow, max-image-preview:large' });

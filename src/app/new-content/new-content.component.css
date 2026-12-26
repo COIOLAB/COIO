@@ -20,6 +20,12 @@
 }
 
 .cta-box-wrap .list-marked-2 img.category-image {
+  display: block;
+  width: min(100%, 368px);
+  height: clamp(280px, 38vw, 420px);
+  max-width: 100%;
+  object-fit: contain;
+  margin: 0 auto;
   transform: scale(0.9);
   transition: transform 0.35s ease;
 }
@@ -30,13 +36,19 @@
 }
 
 .box-categories-title {
-  left: 50% !important;
+  position: relative !important;
+  left: auto !important;
   right: auto !important;
-  transform: translateX(-50%) !important;
-  bottom: 24px !important;
-  margin: 0 !important;
+  bottom: auto !important;
+  transform: none !important;
+  width: min(100%, 368px) !important;
+  max-width: 100% !important;
+  margin: -18px auto 0 !important;
   padding: 8px 18px !important;
   border-radius: 6px;
+  background-color: #e5e5e5 !important;
+  color: #555555 !important;
+  opacity: 1 !important;
   white-space: nowrap;
   text-align: center;
 }

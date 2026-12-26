@@ -17,7 +17,8 @@ import { SeoService } from '../services/seo.service';
         </nav>
         <div class="row g-4 align-items-start">
           <div class="col-md-6">
-            <img class="img-fluid rounded product-seo-image"
+            <img *ngIf="item.images?.length"
+              class="img-fluid rounded product-seo-image"
               [src]="item.images[0]" [alt]="item.title + ' ' + item.subtitle + ' by THE EVARAA'"
               width="900" height="900" fetchpriority="high" />
           </div>
@@ -31,12 +32,12 @@ import { SeoService } from '../services/seo.service';
             </ul>
             <h2 class="h5 mt-4">Fragrance notes</h2>
             <dl>
-              <dt>Top notes</dt><dd>{{ item.notes.top }}</dd>
-              <dt>Heart notes</dt><dd>{{ item.notes.middle }}</dd>
-              <dt>Base notes</dt><dd>{{ item.notes.base }}</dd>
+              <dt>Top notes</dt><dd>{{ item.notes?.top }}</dd>
+              <dt>Heart notes</dt><dd>{{ item.notes?.middle }}</dd>
+              <dt>Base notes</dt><dd>{{ item.notes?.base }}</dd>
             </dl>
             <h2 class="h5 mt-4">Key accords</h2>
-            <p>{{ item.accords.join(', ') }}</p>
+            <p>{{ (item.accords || []).join(', ') }}</p>
             <a class="btn btn-dark mt-2" routerLink="/products">Explore the fragrance collection</a>
           </div>
         </div>
@@ -89,55 +90,80 @@ export class ProductSeoPageComponent implements OnInit, OnDestroy {
 
     try {
       const item = await this.firebase.getDocument<CatalogItem>('products', slug);
-      if (!item || !item.title || !item.description || !Array.isArray(item.sizes) || !item.sizes.length) {
-        this.setNotFoundSeo();
+      const validSizes = (item?.sizes || []).filter(size =>
+        typeof size.price === 'number' && Number.isFinite(size.price) && size.price > 0 && !!size.label
+      );
+      if (!item || !item.title || !item.description || !validSizes.length || !item.idBase) {
+        this.setNotFoundSeo('https://theevaraalifestyle.com/products/' + encodeURIComponent(slug));
         return;
       }
 
-      this.product = item;
-      const url = 'https://theevaraalifestyle.com/products/' + encodeURIComponent(item.idBase);
-      const image = new URL(item.images[0], 'https://theevaraalifestyle.com/').toString();
+      this.product = { ...item, sizes: validSizes };
+      const url = 'https://theevaraalifestyle.com/products/' + encodeURIComponent(slug);
+      const images = (item.images || [])
+        .filter((image): image is string => typeof image === 'string' && image.trim().length > 0)
+        .map(image => new URL(image, 'https://theevaraalifestyle.com/').toString());
+      const image = images[0];
       const description = item.description + ' Explore ' + item.title +
         ' Eau De Parfum by THE EVARAA. Available in ' +
-        item.sizes.map(size => size.label).join(' and ') + ' sizes.';
-      const offers = item.sizes.map(size => ({
-        '@type': 'Offer',
-        priceCurrency: 'INR',
-        price: size.price,
-        url
-      }));
+        validSizes.map(size => size.label).join(' and ') + ' sizes.';
+      const prices = validSizes.map(size => size.price);
+      const productData: Record<string, unknown> = {
+        '@type': 'Product',
+        name: [item.title, item.subtitle].filter(Boolean).join(' '),
+        description: item.description,
+        sku: item.idBase,
+        category: item.dataName + ' Eau De Parfum',
+        brand: { '@type': 'Brand', name: 'THE EVARAA' },
+        mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+        offers: {
+          '@type': 'AggregateOffer',
+          priceCurrency: 'INR',
+          lowPrice: Math.min(...prices),
+          highPrice: Math.max(...prices),
+          offerCount: validSizes.length,
+          url
+        }
+      };
+      if (images.length) {
+        productData['image'] = images;
+      }
 
       this.seo.updatePage({
         title: item.title + ' Eau De Parfum | THE EVARAA',
         description,
         url,
         image,
+        imageAlt: item.title + ' ' + item.subtitle + ' Eau De Parfum by THE EVARAA',
         type: 'product',
         structuredData: {
           '@context': 'https://schema.org',
-          '@type': 'Product',
-          name: item.title + ' ' + item.subtitle,
-          description: item.description,
-          image: [image],
-          sku: item.idBase,
-          category: item.dataName + ' Eau De Parfum',
-          brand: { '@type': 'Brand', name: 'THE EVARAA' },
-          offers
+          '@graph': [
+            productData,
+            {
+              '@type': 'BreadcrumbList',
+              itemListElement: [
+                { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://theevaraalifestyle.com/' },
+                { '@type': 'ListItem', position: 2, name: 'Fragrances', item: 'https://theevaraalifestyle.com/products' },
+                { '@type': 'ListItem', position: 3, name: item.title, item: url }
+              ]
+            }
+          ]
         }
       });
     } catch (error) {
       console.error('Unable to load product SEO page:', error);
-      this.setNotFoundSeo();
+      this.setNotFoundSeo('https://theevaraalifestyle.com/products/' + encodeURIComponent(slug));
     } finally {
       this.loading = false;
     }
   }
 
-  private setNotFoundSeo(): void {
+  private setNotFoundSeo(url = 'https://theevaraalifestyle.com/products'): void {
     this.seo.updatePage({
       title: 'Fragrance Not Found | THE EVARAA',
       description: 'The requested fragrance could not be found. Explore the THE EVARAA Eau De Parfum collection.',
-      url: 'https://theevaraalifestyle.com/products',
+      url,
       robots: 'noindex, follow'
     });
   }

@@ -165,7 +165,7 @@
             type="button"
             class="related-card"
             (click)="onPickRelated(related)">
-            <img [src]="related.images[0]" [alt]="related.title" class="related-img" />
+            <img [src]="related.images[0]" [alt]="related.title" class="related-img" loading="lazy" decoding="async" />
             <div class="related-meta">
               <span class="related-title">{{ related.title }}</span>
               <span class="related-sub">{{ related.dataName }} &bull; {{ currencySymbol }}{{ related.sizes.length ? related.sizes[0].price : 0 }}</span>

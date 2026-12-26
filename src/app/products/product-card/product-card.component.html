@@ -1,4 +1,4 @@
-<article class="card product-card" (click)="openDetailsClick.emit()">
+<article class="card product-card">
   <div class="card-media">
     <img
       loading="lazy"
@@ -58,12 +58,11 @@
     <div class="card-head">
       <div class="card-title-wrap">
         <h3 class="card-title">
-          <button
-            type="button"
+          <a
             class="card-title-link"
-            (click)="openDetailsClick.emit(); $event.stopPropagation()">
+            [routerLink]="['/products', item.idBase]">
             {{ item.title }}
-          </button>
+          </a>
         </h3>
         <p class="card-subtitle">{{ item.subtitle }}</p>
       </div>

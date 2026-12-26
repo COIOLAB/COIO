@@ -1,15 +1,14 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 
+const productsRoute = () => import('./products/products.module').then(module => module.ProductsModule);
+const homeRoute = () => import('./new-content/new-content.module').then(module => module.NewContentModule);
+
 const routes: Routes = [
-  {
-    path: 'Products',
-    loadChildren: () => import('./products/products.module').then(module => module.ProductsModule)
-  },
-  {
-    path: '',
-    loadChildren: () => import('./new-content/new-content.module').then(module => module.NewContentModule)
-  },
+  { path: 'products', loadChildren: productsRoute },
+  // Keep legacy capitalized links working while using a normalized URL.
+  { path: 'Products', redirectTo: 'products', pathMatch: 'full' },
+  { path: '', loadChildren: homeRoute },
   { path: '**', redirectTo: '' }
 ];
 

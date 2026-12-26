@@ -1,22 +1,20 @@
 import { NgModule } from '@angular/core';
-import { PreloadAllModules, RouterModule, Routes } from '@angular/router';
-import { ProductsComponent } from './products/products.component';
-import { NewContentComponent } from './new-content/new-content.component';
-
+import { RouterModule, Routes } from '@angular/router';
 
 const routes: Routes = [
   {
     path: 'Products',
-    component: ProductsComponent,
+    loadChildren: () => import('./products/products.module').then(module => module.ProductsModule)
   },
   {
     path: '',
-    component: NewContentComponent,
-  }
+    loadChildren: () => import('./new-content/new-content.module').then(module => module.NewContentModule)
+  },
+  { path: '**', redirectTo: '' }
 ];
 
 @NgModule({
-  imports: [RouterModule.forRoot(routes, {preloadingStrategy:PreloadAllModules})],
+  imports: [RouterModule.forRoot(routes, { scrollPositionRestoration: 'enabled' })],
   exports: [RouterModule]
 })
 export class AppRoutingModule { }

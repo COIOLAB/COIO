@@ -3,7 +3,7 @@ import { initializeApp, FirebaseApp } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
 import {
   Firestore, getFirestore, collection, getDocs, doc, getDoc,
-  setDoc, deleteDoc, CollectionReference, DocumentData
+  setDoc, deleteDoc, query, where, CollectionReference, DocumentData
 } from 'firebase/firestore';
 import { environment } from '../../environments/environment';
 
@@ -25,6 +25,13 @@ export class FirebaseService {
   /** Read a public catalog collection (e.g. products) from Firestore. */
   async getCollection<T>(collectionName: string): Promise<T[]> {
     const snapshot = await getDocs(collection(this.db, collectionName));
+    return snapshot.docs.map(item => ({ id: item.id, ...item.data() } as T));
+  }
+
+  /** Read only approved reviews; the query must satisfy the Firestore rules. */
+  async getApprovedReviews<T>(): Promise<T[]> {
+    const approvedQuery = query(collection(this.db, 'reviews'), where('approved', '==', true));
+    const snapshot = await getDocs(approvedQuery);
     return snapshot.docs.map(item => ({ id: item.id, ...item.data() } as T));
   }
 

@@ -1,0 +1,176 @@
+<div
+  class="detail-backdrop"
+  *ngIf="item"
+  role="dialog"
+  aria-modal="true"
+  [attr.aria-label]="item.title + ' fragrance details'"
+  (click)="closeModal.emit()">
+
+  <div class="detail-dialog" (click)="$event.stopPropagation()">
+    <button
+      type="button"
+      class="detail-close-btn"
+      aria-label="Close product details"
+      (click)="closeModal.emit()">
+      &times;
+    </button>
+
+    <!-- Gallery Pane -->
+    <div class="detail-media-pane">
+      <div class="story-bars" *ngIf="item.images.length > 1">
+        <button
+          *ngFor="let img of item.images; let i = index"
+          type="button"
+          class="story-bar"
+          [class.active]="i === slideIndex"
+          [attr.aria-label]="'Slide ' + (i + 1)"
+          (click)="slideIndex = i">
+        </button>
+      </div>
+
+      <div class="detail-main-stage">
+        <img
+          [src]="item.images[slideIndex]"
+          [alt]="item.title + ' image ' + (slideIndex + 1)"
+          class="detail-main-img" />
+
+        <button
+          *ngIf="item.images.length > 1"
+          type="button"
+          class="gallery-nav gallery-prev"
+          aria-label="Previous image"
+          (click)="prevSlide()">
+          &#8249;
+        </button>
+        <button
+          *ngIf="item.images.length > 1"
+          type="button"
+          class="gallery-nav gallery-next"
+          aria-label="Next image"
+          (click)="nextSlide()">
+          &#8250;
+        </button>
+      </div>
+
+      <div class="detail-thumbs" *ngIf="item.images.length > 1" role="tablist" aria-label="Product thumbnails">
+        <button
+          *ngFor="let img of item.images; let i = index"
+          type="button"
+          class="thumb-btn"
+          [class.active]="i === slideIndex"
+          [attr.aria-label]="'Select photo ' + (i + 1)"
+          (click)="slideIndex = i">
+          <img [src]="img" [alt]="item.title + ' thumbnail ' + (i + 1)" />
+        </button>
+      </div>
+    </div>
+
+    <!-- Details Pane -->
+    <div #detailsPane class="detail-info-pane">
+      <div class="detail-meta-row">
+        <span class="detail-eyebrow">THE EVARAA &bull; {{ item.dataName }}</span>
+        <span class="detail-gender-pill" *ngIf="item.gender">{{ item.gender }}</span>
+      </div>
+
+      <div class="detail-header">
+        <div>
+          <h2 class="detail-title">{{ item.title }}</h2>
+          <p class="detail-subtitle">{{ item.subtitle }}</p>
+        </div>
+        <div class="detail-price">{{ currencySymbol }}{{ activeSize.price }}</div>
+      </div>
+
+      <p class="detail-description">{{ item.description }}</p>
+
+      <div class="detail-section" *ngIf="item.accords?.length">
+        <h3 class="detail-section-label">Key Accords</h3>
+        <div class="accords-list">
+          <span
+            class="accord-pill"
+            *ngFor="let accord of item.accords"
+            [style.--accord-color]="accordColor(accord)"
+            [style.--accord-text]="accordTextColor(accord)">
+            {{ accord }}
+          </span>
+        </div>
+      </div>
+
+      <div class="detail-section">
+        <h3 class="detail-section-label">Fragrance Notes</h3>
+        <div class="notes-pyramid">
+          <div class="note-row"><strong>Top:</strong> {{ item.notes.top }}</div>
+          <div class="note-row"><strong>Middle:</strong> {{ item.notes.middle }}</div>
+          <div class="note-row"><strong>Base:</strong> {{ item.notes.base }}</div>
+        </div>
+      </div>
+
+      <div class="detail-section">
+        <h3 class="detail-section-label">Select Size</h3>
+        <div class="size-selector" role="group" aria-label="Choose bottle size">
+          <button
+            *ngFor="let size of item.sizes; let idx = index"
+            type="button"
+            class="size-pill"
+            [class.active]="activeSize.label === size.label"
+            [attr.aria-pressed]="activeSize.label === size.label"
+            (click)="selectSizeChange.emit(idx)">
+            {{ size.label }} &mdash; {{ currencySymbol }}{{ size.price }}
+          </button>
+        </div>
+      </div>
+
+      <div class="detail-purchase-row">
+        <div class="detail-qty-picker" role="group" aria-label="Select quantity">
+          <button
+            type="button"
+            class="qty-step-btn"
+            aria-label="Decrease quantity"
+            [disabled]="pendingQty <= 1"
+            (click)="decreasePendingQty()">
+            &minus;
+          </button>
+          <span class="qty-step-val">{{ pendingQty }}</span>
+          <button
+            type="button"
+            class="qty-step-btn"
+            aria-label="Increase quantity"
+            (click)="increasePendingQty()">
+            +
+          </button>
+        </div>
+
+        <button
+          type="button"
+          class="detail-add-btn"
+          [disabled]="justAdded"
+          (click)="onAddToCart()">
+          {{ justAdded ? 'Added to Cart ✓' : 'Add to Cart · ' + currencySymbol + (activeSize.price * pendingQty) }}
+        </button>
+      </div>
+
+      <div class="detail-in-cart-bar" *ngIf="cartQuantity > 0">
+        <span><strong>{{ cartQuantity }}</strong> in your cart ({{ activeSize.label }})</span>
+        <button type="button" class="detail-view-cart-link" (click)="closeModal.emit(); viewCartClick.emit()">
+          View Cart &amp; Checkout &rarr;
+        </button>
+      </div>
+
+      <div class="detail-related" *ngIf="relatedItems.length">
+        <h3 class="detail-section-label">You May Also Like</h3>
+        <div class="related-grid">
+          <button
+            *ngFor="let related of relatedItems"
+            type="button"
+            class="related-card"
+            (click)="onPickRelated(related)">
+            <img [src]="related.images[0]" [alt]="related.title" class="related-img" />
+            <div class="related-meta">
+              <span class="related-title">{{ related.title }}</span>
+              <span class="related-sub">{{ related.dataName }} &bull; {{ currencySymbol }}{{ related.sizes.length ? related.sizes[0].price : 0 }}</span>
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

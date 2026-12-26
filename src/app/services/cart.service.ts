@@ -4,15 +4,25 @@ import { CartItem, Product } from '../models/cart.model';
 
 const CART_STORAGE_KEY = 'evaraa_cart_v1';
 
+export interface CartToast {
+  id: number;
+  message: string;
+  actionLabel?: string;
+}
+
 @Injectable({
   providedIn: 'root'
 })
 export class CartService {
   private readonly itemsSubject = new BehaviorSubject<CartItem[]>(this.loadInitialCart());
   private readonly isCartOpenSubject = new BehaviorSubject<boolean>(false);
+  private readonly toastSubject = new BehaviorSubject<CartToast | null>(null);
+  private toastTimer: ReturnType<typeof setTimeout> | null = null;
+  private toastSeq = 0;
 
   readonly items$: Observable<CartItem[]> = this.itemsSubject.asObservable();
   readonly isCartOpen$: Observable<boolean> = this.isCartOpenSubject.asObservable();
+  readonly toast$: Observable<CartToast | null> = this.toastSubject.asObservable();
 
   readonly totalCount$: Observable<number> = this.items$.pipe(
     map(items => items.reduce((sum, item) => sum + item.quantity, 0))
@@ -45,6 +55,12 @@ export class CartService {
     }
 
     this.updateCart(items);
+    this.showToast(
+      quantity > 1
+        ? `Added ${quantity} × ${product.title} to your cart`
+        : `Added ${product.title} to your cart`,
+      'View Cart'
+    );
   }
 
   increment(productId: string): void {
@@ -80,12 +96,36 @@ export class CartService {
   }
 
   removeItem(productId: string): void {
+    const removed = this.currentItems.find(item => item.product.id === productId);
     const items = this.currentItems.filter(item => item.product.id !== productId);
     this.updateCart(items);
+    if (removed) {
+      this.showToast(`Removed ${removed.product.title} from cart`);
+    }
   }
 
   clearCart(): void {
     this.updateCart([]);
+  }
+
+  dismissToast(): void {
+    if (this.toastTimer) {
+      clearTimeout(this.toastTimer);
+      this.toastTimer = null;
+    }
+    this.toastSubject.next(null);
+  }
+
+  private showToast(message: string, actionLabel?: string): void {
+    if (this.toastTimer) {
+      clearTimeout(this.toastTimer);
+    }
+    this.toastSeq += 1;
+    this.toastSubject.next({ id: this.toastSeq, message, actionLabel });
+    this.toastTimer = setTimeout(() => {
+      this.toastSubject.next(null);
+      this.toastTimer = null;
+    }, 3200);
   }
 
   getQuantity(productId: string): number {

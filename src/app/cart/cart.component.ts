@@ -111,4 +111,13 @@ export class CartComponent {
   trackByProductId(_index: number, item: CartItem): string {
     return item.product.id;
   }
+
+  getItemName(title: string): string {
+    return title.replace(/\s*\([^)]+\)\s*$/, '').trim() || title;
+  }
+
+  getItemSize(title: string): string {
+    const match = title.match(/\(([^)]+)\)\s*$/);
+    return match ? match[1] : '';
+  }
 }

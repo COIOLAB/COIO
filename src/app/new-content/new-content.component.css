@@ -1,3 +1,18 @@
+.section-top-1 {
+  padding-top: 0 !important;
+  padding-bottom: 48px !important;
+}
+
+.offset-negative-1 {
+  margin-top: -16px;
+}
+
+@media (min-width: 992px) {
+  .offset-negative-1 {
+    margin-top: -48px;
+  }
+}
+
 .box-categories-list li {
   position: relative;
   overflow: hidden;
@@ -18,7 +33,7 @@
   left: 50% !important;
   right: auto !important;
   transform: translateX(-50%) !important;
-  bottom: 16px !important;
+  bottom: 24px !important;
   margin: 0 !important;
   padding: 8px 18px !important;
   border-radius: 6px;
@@ -32,13 +47,13 @@
   align-items: center;
   justify-content: center;
   gap: 12px;
-  margin: 32px auto 0;
+  margin: 12px auto 0;
   padding: 12px 24px;
   border: 0;
   border-radius: 999px;
   background: #000000 !important;
   box-shadow: none;
-  color: #FFD814 !important;
+  color: #ffffff !important;
   font-size: 16px;
   font-weight: 700;
   line-height: 1.25;
@@ -46,9 +61,14 @@
   transition: background-color 0.2s ease;
 }
 
+.explore-fragrances-btn:hover,
+.explore-fragrances-btn:focus,
+.explore-fragrances-btn:active {
+  color: #ffffff !important;
+}
+
 .explore-fragrances-btn:hover {
   background: #5a5858 !important;
-  color: #FFD814 !important;
 }
 
 .explore-fragrances-btn span {

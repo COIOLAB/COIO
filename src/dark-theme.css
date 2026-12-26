@@ -94,27 +94,38 @@ app-root :is(.cart-drawer .cart-item, .cart-summary, .cart-header, .qty-btn) {
   border-color: var(--evaraa-border) !important;
 }
 
-app-root .cart-drawer .btn-evaraa,
+app-root .cart-drawer .btn-evaraa {
+  background: var(--evaraa-amazon-yellow) !important;
+  color: #111111 !important;
+  border-color: var(--evaraa-amazon-yellow) !important;
+}
+
+app-root .cart-drawer .btn-evaraa:hover,
+app-root .cart-drawer .btn-evaraa:focus {
+  background: var(--evaraa-amazon-yellow-hover) !important;
+  color: #111111 !important;
+}
+
 app-root .floating-cart-inner {
   background: var(--evaraa-gold) !important;
   color: #fffaf4 !important;
   border-color: var(--evaraa-gold) !important;
 }
 
-app-root :is(.btn-primary, .button-primary, .btn-gold, .cart-drawer .btn-evaraa, .floating-cart-inner),
-app-root :is(.btn-primary, .button-primary, .btn-gold, .cart-drawer .btn-evaraa, .floating-cart-inner) * {
+app-root :is(.btn-primary, .button-primary, .btn-gold, .floating-cart-inner),
+app-root :is(.btn-primary, .button-primary, .btn-gold, .floating-cart-inner) * {
   color: #fffaf4 !important;
 }
 
-app-root .floating-cart-inner :is(button, .btn) {
-  background-color: var(--evaraa-bg) !important;
-  color: var(--evaraa-gold) !important;
-  border: 1px solid #7c766d !important;
+app-root .floating-cart-inner :is(button, .btn, .floating-cart-cta) {
+  background-color: var(--evaraa-amazon-yellow) !important;
+  color: #111111 !important;
+  border: 0 !important;
 }
 
-app-root .floating-cart-inner :is(button, .btn):hover {
-  background-color: var(--evaraa-raised) !important;
-  color: var(--evaraa-gold-hover) !important;
+app-root .floating-cart-inner :is(button, .btn, .floating-cart-cta):hover {
+  background-color: var(--evaraa-amazon-yellow-hover) !important;
+  color: #111111 !important;
 }
 
 app-root :is(input, textarea, select, option, .form-control) {

@@ -1,6 +1,6 @@
 .section-top-1 {
   padding-top: 0 !important;
-  padding-bottom: 48px !important;
+  padding-bottom: 0px !important;
 }
 
 .offset-negative-1 {
@@ -43,7 +43,7 @@
   transform: none !important;
   width: min(100%, 368px) !important;
   max-width: 100% !important;
-  margin: -18px auto 0 !important;
+  margin: -69px auto 0 !important;
   padding: 8px 18px !important;
   border-radius: 6px;
   background-color: #e5e5e5 !important;
@@ -59,7 +59,7 @@
   align-items: center;
   justify-content: center;
   gap: 12px;
-  margin: 12px auto 0;
+  margin: 26px auto 0;
   padding: 12px 24px;
   border: 0;
   border-radius: 999px;

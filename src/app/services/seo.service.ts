@@ -7,6 +7,7 @@ export interface SeoPageData {
   description: string;
   url: string;
   image?: string;
+  imageAlt?: string;
   type?: string;
   robots?: string;
   structuredData?: Record<string, unknown>;
@@ -34,25 +35,30 @@ export class SeoService {
   }
 
   updatePage(data: SeoPageData): void {
-    const description = data.description.trim().slice(0, 300);
+    const description = data.description.trim().replace(/\\s+/g, ' ').slice(0, 160);
     this.title.setTitle(data.title);
     this.meta.updateTag({ name: 'description', content: description });
-    this.meta.updateTag({ name: 'robots', content: data.robots || 'index, follow' });
+    this.meta.updateTag({ name: 'robots', content: data.robots || 'index, follow, max-image-preview:large' });
     this.meta.updateTag({ property: 'og:type', content: data.type || 'website' });
     this.meta.updateTag({ property: 'og:site_name', content: 'THE EVARAA' });
     this.meta.updateTag({ property: 'og:title', content: data.title });
     this.meta.updateTag({ property: 'og:description', content: description });
     this.meta.updateTag({ property: 'og:url', content: data.url });
+    this.meta.updateTag({ property: 'og:locale', content: 'en_IN' });
     this.meta.updateTag({ name: 'twitter:card', content: data.image ? 'summary_large_image' : 'summary' });
     this.meta.updateTag({ name: 'twitter:title', content: data.title });
     this.meta.updateTag({ name: 'twitter:description', content: description });
 
     if (data.image) {
       this.meta.updateTag({ property: 'og:image', content: data.image });
+      this.meta.updateTag({ property: 'og:image:alt', content: data.imageAlt || data.title });
       this.meta.updateTag({ name: 'twitter:image', content: data.image });
+      this.meta.updateTag({ name: 'twitter:image:alt', content: data.imageAlt || data.title });
     } else {
       this.meta.removeTag('property="og:image"');
+      this.meta.removeTag('property="og:image:alt"');
       this.meta.removeTag('name="twitter:image"');
+      this.meta.removeTag('name="twitter:image:alt"');
     }
 
     this.canonicalLink.href = data.url;
@@ -67,10 +73,15 @@ export class SeoService {
     if (!value) {
       return;
     }
+
     const script = this.renderer.createElement('script') as HTMLScriptElement;
     script.id = 'evaraa-seo-jsonld';
     script.type = 'application/ld+json';
-    script.text = JSON.stringify(value);
+    // Escape HTML-significant characters so catalog text cannot terminate the script element.
+    script.text = JSON.stringify(value)
+      .replace(/</g, '\\u003c')
+      .replace(/>/g, '\\u003e')
+      .replace(/&/g, '\\u0026');
     this.renderer.appendChild(this.document.head, script);
   }
 }

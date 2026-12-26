@@ -52,7 +52,7 @@ describe('OrderService', () => {
     expect(result.firebaseLogged).toBeTrue();
     expect(fetchSpy).toHaveBeenCalledTimes(2);
 
-    const [url, init] = fetchSpy.calls.mostRecent().args as [string, RequestInit];
+    const [url, init] = fetchSpy.calls.argsFor(0) as [string, RequestInit];
     expect(url).toBe('/.netlify/functions/order-sheet');
     expect(init.method).toBe('POST');
     expect(init.mode).toBeUndefined();

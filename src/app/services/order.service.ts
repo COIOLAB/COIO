@@ -50,7 +50,7 @@ export class OrderService {
       lines.push(`${index + 1}. ${item.title} x ${item.quantity} = ${ORDER_CONFIG.currencySymbol}${item.lineTotal} (${ORDER_CONFIG.currencySymbol}${item.unitPrice} each)`);
     });
     lines.push('', `*Total Items:* ${order.totalItems}`, `*Total Amount:* ${ORDER_CONFIG.currencySymbol}${order.totalAmount}`);
-    return `https://wa.me/${ORDER_CONFIG.whatsappNumber}?text=${encodeURIComponent(lines.join('\\n'))}`;
+    return `https://wa.me/${ORDER_CONFIG.whatsappNumber}?text=${encodeURIComponent(lines.join(String.fromCharCode(10)))}`;
   }
 
   async submitOrder(items: CartItem[], customer: CustomerDetails): Promise<OrderSubmissionResult> {
@@ -95,7 +95,7 @@ export class OrderService {
       String(order.totalItems), String(order.totalAmount)
     ];
     const escapeCsv = (value: string) => `"${value.replace(/"/g, '""')}"`;
-    const csvContent = '\\uFEFF' + [headers.map(escapeCsv).join(','), row.map(escapeCsv).join(',')].join('\\r\\n');
+    const csvContent = String.fromCharCode(0xFEFF) + [headers.map(escapeCsv).join(','), row.map(escapeCsv).join(',')].join(String.fromCharCode(13, 10));
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement('a');

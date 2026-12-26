@@ -1,16 +1,8 @@
 import { Injectable } from '@angular/core';
 import { ORDER_CONFIG } from '../config/order.config';
-import {
-  CartItem,
-  CustomerDetails,
-  OrderItemPayload,
-  OrderPayload,
-  OrderSubmissionResult
-} from '../models/cart.model';
+import { CartItem, CustomerDetails, OrderItemPayload, OrderPayload, OrderSubmissionResult } from '../models/cart.model';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable({ providedIn: 'root' })
 export class OrderService {
   buildOrderPayload(items: CartItem[], customer: CustomerDetails): OrderPayload {
     const now = new Date();
@@ -22,7 +14,6 @@ export class OrderService {
       quantity: item.quantity,
       lineTotal: item.product.price * item.quantity
     }));
-
     const totalItems = orderItems.reduce((sum, item) => sum + item.quantity, 0);
     const totalAmount = orderItems.reduce((sum, item) => sum + item.lineTotal, 0);
     const itemsSummary = orderItems
@@ -53,20 +44,12 @@ export class OrderService {
       `*Phone:* ${order.customerPhone}`,
       `*Delivery Address:* ${order.deliveryAddress}`
     ];
-
     if (order.notes) lines.push(`*Notes:* ${order.notes}`);
     lines.push('', '*Order Items:*');
     order.items.forEach((item, index) => {
-      lines.push(
-        `${index + 1}. ${item.title} x ${item.quantity} = ${ORDER_CONFIG.currencySymbol}${item.lineTotal} (${ORDER_CONFIG.currencySymbol}${item.unitPrice} each)`
-      );
+      lines.push(`${index + 1}. ${item.title} x ${item.quantity} = ${ORDER_CONFIG.currencySymbol}${item.lineTotal} (${ORDER_CONFIG.currencySymbol}${item.unitPrice} each)`);
     });
-    lines.push(
-      '',
-      `*Total Items:* ${order.totalItems}`,
-      `*Total Amount:* ${ORDER_CONFIG.currencySymbol}${order.totalAmount}`
-    );
-
+    lines.push('', `*Total Items:* ${order.totalItems}`, `*Total Amount:* ${ORDER_CONFIG.currencySymbol}${order.totalAmount}`);
     return `https://wa.me/${ORDER_CONFIG.whatsappNumber}?text=${encodeURIComponent(lines.join('\\n'))}`;
   }
 
@@ -94,20 +77,11 @@ export class OrderService {
       }
     }
 
-    // Deliberately do not write orders from the browser. A trusted backend is
-    // required to recalculate prices and validate inventory before persistence.
+    // Browser writes are disabled: a trusted backend must recalculate prices,
+    // validate inventory and verify the customer before persisting an order.
     const firebaseError = 'Secure Firestore order submission is not configured yet. WhatsApp checkout is available; browser-side order writes are disabled to prevent forged orders.';
-
     this.openWhatsApp(whatsappUrl);
-    return {
-      order,
-      whatsappUrl,
-      sheetConfigured,
-      sheetLogged,
-      sheetError,
-      firebaseLogged: false,
-      firebaseError
-    };
+    return { order, whatsappUrl, sheetConfigured, sheetLogged, sheetError, firebaseLogged: false, firebaseError };
   }
 
   downloadOrderCsv(order: OrderPayload): void {

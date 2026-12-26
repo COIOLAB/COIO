@@ -106,22 +106,22 @@
           </div>
         </section>
 
-        <!-- Combo Sets -->
+        <!-- By Category -->
         <section class="filter-accordion">
           <div class="accordion-header-row">
-            <button type="button" class="accordion-toggle" aria-controls="combo-filter-options" [attr.aria-expanded]="comboSectionOpen" (click)="comboSectionOpen = !comboSectionOpen">
-              <span class="accordion-title">Combo Sets <span class="section-count-badge" *ngIf="selectedComboSetIds.length">{{ selectedComboSetIds.length }}</span></span>
-              <span class="accordion-symbol" aria-hidden="true">{{comboSectionOpen ? '-' : '+'}}</span>
+            <button type="button" class="accordion-toggle" aria-controls="category-filter-options" [attr.aria-expanded]="categorySectionOpen" (click)="categorySectionOpen = !categorySectionOpen">
+              <span class="accordion-title">By Category <span class="section-count-badge" *ngIf="selectedCategories.length">{{ selectedCategories.length }}</span></span>
+              <span class="accordion-symbol" aria-hidden="true">{{categorySectionOpen ? '-' : '+'}}</span>
             </button>
-            <button *ngIf="selectedComboSetIds.length" type="button" class="section-clear-btn" (click)="clearComboSets()">Clear</button>
+            <button *ngIf="selectedCategories.length" type="button" class="section-clear-btn" (click)="clearCategories()">Clear</button>
           </div>
-          <div id="combo-filter-options" class="accordion-panel" [class.is-open]="comboSectionOpen">
+          <div id="category-filter-options" class="accordion-panel" [class.is-open]="categorySectionOpen">
             <div class="accordion-panel-inner">
-              <div class="checkbox-filter-list" role="group" aria-label="Filter by combo set">
-                <label class="checkbox-filter-item" *ngFor="let combo of comboSetOptions" [class.is-checked]="selectedComboSetIds.includes(combo.idBase)">
-                  <input type="checkbox" class="filter-checkbox-input" [checked]="selectedComboSetIds.includes(combo.idBase)" (change)="setComboSetFilter(combo.idBase)" />
-                  <span class="filter-item-label">{{ combo.title }}</span>
-                  <span class="filter-item-count">1</span>
+              <div class="checkbox-filter-list" role="group" aria-label="Filter products by category">
+                <label class="checkbox-filter-item" *ngFor="let category of categoryOptions" [class.is-checked]="selectedCategories.includes(category)">
+                  <input type="checkbox" class="filter-checkbox-input" [checked]="selectedCategories.includes(category)" (change)="setCategoryFilter(category)" />
+                  <span class="filter-item-label">{{ category }}</span>
+                  <span class="filter-item-count">{{ getCategoryCount(category) }}</span>
                 </label>
               </div>
             </div>

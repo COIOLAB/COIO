@@ -34,7 +34,7 @@ export class ProductsComponent implements OnInit {
 
   activeFilter = 'all';
   selectedFamilies: Array<'Fresh' | 'Floral' | 'Woody'> = [];
-  selectedComboSetIds: string[] = [];
+  selectedCategories: string[] = [];
   selectedAccords: string[] = [];
   selectedGenders: Array<'Male' | 'Female' | 'Unisex'> = [];
   priceFilter = 0;
@@ -46,7 +46,7 @@ export class ProductsComponent implements OnInit {
   familySectionOpen = false;
   genderSectionOpen = false;
   priceSectionOpen = false;
-  comboSectionOpen = false;
+  categorySectionOpen = false;
 
   isLoading = true;
   loadError = '';
@@ -131,7 +131,7 @@ export class ProductsComponent implements OnInit {
       this.selectedFamilies = [];
     }
     this.selectedAccords = [];
-    this.selectedComboSetIds = [];
+    this.selectedCategories = [];
     sessionStorage.setItem('filter', filter);
   }
 
@@ -140,7 +140,7 @@ export class ProductsComponent implements OnInit {
     this.selectedAccords = [];
     this.selectedGenders = [];
     this.selectedFamilies = [];
-    this.selectedComboSetIds = [];
+    this.selectedCategories = [];
     this.searchQuery = '';
     this.sortBy = 'featured';
     this.priceFilter = this.maxAvailablePrice;
@@ -185,14 +185,14 @@ export class ProductsComponent implements OnInit {
     this.selectedFamilies = [];
   }
 
-  setComboSetFilter(idBase: string): void {
-    this.selectedComboSetIds = this.selectedComboSetIds.includes(idBase)
-      ? this.selectedComboSetIds.filter(selected => selected !== idBase)
-      : [...this.selectedComboSetIds, idBase];
+  setCategoryFilter(category: string): void {
+    this.selectedCategories = this.selectedCategories.includes(category)
+      ? this.selectedCategories.filter(selected => selected !== category)
+      : [...this.selectedCategories, category];
   }
 
-  clearComboSets(): void {
-    this.selectedComboSetIds = [];
+  clearCategories(): void {
+    this.selectedCategories = [];
   }
 
   resetPriceFilter(): void {
@@ -238,7 +238,7 @@ export class ProductsComponent implements OnInit {
     return (
       (this.activeFilter !== 'all' ? 1 : 0) +
       this.selectedFamilies.length +
-      this.selectedComboSetIds.length +
+      this.selectedCategories.length +
       this.selectedAccords.length +
       this.selectedGenders.length +
       (this.isPriceFiltered ? 1 : 0) +
@@ -268,12 +268,11 @@ export class ProductsComponent implements OnInit {
       });
     }
 
-    for (const idBase of this.selectedComboSetIds) {
-      const combo = this.cards.find(card => card.idBase === idBase);
+    for (const category of this.selectedCategories) {
       chips.push({
-        key: `combo:${idBase}`,
-        label: combo?.title ?? 'Combo set',
-        remove: () => this.setComboSetFilter(idBase)
+        key: `category:${category}`,
+        label: `Category: ${category}`,
+        remove: () => this.setCategoryFilter(category)
       });
     }
 
@@ -344,8 +343,15 @@ export class ProductsComponent implements OnInit {
     return this.cards.filter(card => card.dataName === family).length;
   }
 
-  get comboSetOptions(): CatalogItem[] {
-    return this.cards.filter(card => card.dataName === 'Combo');
+  get categoryOptions(): string[] {
+    return [...new Set(this.cards
+      .map(card => card.category?.trim())
+      .filter((category): category is string => !!category))]
+      .sort((a, b) => a.localeCompare(b));
+  }
+
+  getCategoryCount(category: string): number {
+    return this.cards.filter(card => card.category?.trim() === category).length;
   }
 
   private comboImageFor(card: CatalogItem): string | null {
@@ -372,7 +378,7 @@ export class ProductsComponent implements OnInit {
       if (this.selectedFamilies.length && !this.selectedFamilies.includes(card.dataName as 'Fresh' | 'Floral' | 'Woody')) {
         return false;
       }
-      if (this.selectedComboSetIds.length && !this.selectedComboSetIds.includes(card.idBase)) {
+      if (this.selectedCategories.length && (!card.category || !this.selectedCategories.includes(card.category.trim()))) {
         return false;
       }
       if (this.selectedAccords.length && !this.selectedAccords.some(accord => card.accords.includes(accord))) {

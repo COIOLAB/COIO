@@ -12,6 +12,7 @@ export interface CatalogItem {
   subtitle: string;
   description: string;
   dataName: 'Fresh' | 'Floral' | 'Woody' | 'Combo';
+  category?: string;
   gender?: 'Male' | 'Female' | 'Unisex';
   images: string[];
   accords: string[];

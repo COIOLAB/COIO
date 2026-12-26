@@ -8,8 +8,6 @@ import { NavbarComponent } from './navbar/navbar.component';
 import { WhatsappComponent } from './whatsapp/whatsapp.component';
 import { ContentComponent } from './content/content.component';
 import { FooterComponent } from './footer/footer.component';
-import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
-import { ReviewListComponent } from './review-list/review-list.component';
 import { CartComponent } from './cart/cart.component';
 import { ToastComponent } from './toast/toast.component';
 
@@ -20,15 +18,13 @@ import { ToastComponent } from './toast/toast.component';
     WhatsappComponent,
     ContentComponent,
     FooterComponent,
-    ReviewListComponent,
     CartComponent,
     ToastComponent
   ],
   imports: [
     BrowserModule,
     FormsModule,
-    AppRoutingModule,
-    FontAwesomeModule
+    AppRoutingModule
   ],
   providers: [],
   bootstrap: [AppComponent]

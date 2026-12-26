@@ -40,18 +40,18 @@ function isValidOrder(order) {
 function getOrdersCollection() {
   const rawCredentials = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
   if (!rawCredentials) {
-    throw new Error('Firebase Admin credentials are not configured.');
+    throw new Error('FIREBASE_CREDENTIALS_MISSING');
   }
 
   let serviceAccount;
   try {
     serviceAccount = JSON.parse(rawCredentials);
   } catch {
-    throw new Error('Firebase Admin credentials are invalid.');
+    throw new Error('FIREBASE_CREDENTIALS_INVALID_JSON');
   }
 
   if (!serviceAccount.project_id || !serviceAccount.client_email || !serviceAccount.private_key) {
-    throw new Error('Firebase Admin credentials are incomplete.');
+    throw new Error('FIREBASE_CREDENTIALS_INCOMPLETE');
   }
 
   const { getApps, initializeApp, cert } = require('firebase-admin/app');
@@ -61,7 +61,7 @@ function getOrdersCollection() {
     projectId: serviceAccount.project_id
   });
 
-  return getFirestore(app, 'default').collection('orders');
+  return getFirestore(app).collection('orders');
 }
 
 exports.handler = async event => {
@@ -102,7 +102,22 @@ exports.handler = async event => {
     });
 
     return jsonResponse(200, { ok: true, orderId: order.orderId });
-  } catch {
+  } catch (error) {
+    const configurationErrors = {
+      FIREBASE_CREDENTIALS_MISSING: 'Firebase Admin credentials are not configured for this deploy context.',
+      FIREBASE_CREDENTIALS_INVALID_JSON: 'Firebase Admin credentials are not valid JSON.',
+      FIREBASE_CREDENTIALS_INCOMPLETE: 'Firebase Admin credentials are missing required fields.'
+    };
+    const errorMessage = error instanceof Error ? error.message : '';
+    if (configurationErrors[errorMessage]) {
+      console.error('[save-order] Firebase configuration error', errorMessage);
+      return jsonResponse(503, { ok: false, error: configurationErrors[errorMessage] });
+    }
+
+    console.error('[save-order] Firestore write failed', {
+      code: error && typeof error.code === 'string' ? error.code : undefined,
+      message: errorMessage || 'Unknown Firestore error.'
+    });
     return jsonResponse(500, { ok: false, error: 'Unable to save the order to Firebase.' });
   }
 };

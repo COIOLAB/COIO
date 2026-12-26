@@ -110,22 +110,22 @@ export class OrderService {
       }
     }
 
-    try {
-      const firebaseResponse = await this.firebaseService.setDocument('orders', order.orderId, {
-        ...order,
-        status: 'pending'
-      });
-      firebaseLogged = true;
-      console.info('[Firestore order write completed]', {
-        orderId: order.orderId,
-        response: firebaseResponse
-      });
-    } catch (error) {
+    const customerUid = this.firebaseService.currentUserUid;
+    if (!customerUid) {
+      firebaseError = 'Sign in with a verified customer account before saving an order to Firestore. WhatsApp ordering is still available.';
+    } else {
+      try {
+        await this.firebaseService.setDocument('orders', order.orderId, {
+          ...order,
+          customerUid,
+          status: 'pending'
+        });
+        firebaseLogged = true;
+        console.info('[Firestore order write completed]', { orderId: order.orderId });
+      } catch (error) {
       firebaseError = error instanceof Error ? error.message : 'Unable to save order to Firebase.';
-      console.error('[Firestore order write failed]', {
-        orderId: order.orderId,
-        error
-      });
+        console.error('[Firestore order write failed]', { orderId: order.orderId, error });
+      }
     }
 
     this.openWhatsApp(whatsappUrl);

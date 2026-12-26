@@ -15,6 +15,7 @@ import { ReviewListComponent } from './review-list/review-list.component';
 import { CartComponent } from './cart/cart.component';
 import { ProductCardComponent } from './products/product-card/product-card.component';
 import { ProductDetailModalComponent } from './products/product-detail-modal/product-detail-modal.component';
+import { ProductSeoPageComponent } from './products/product-seo-page.component';
 import { ToastComponent } from './toast/toast.component';
 
 @NgModule({
@@ -30,6 +31,7 @@ import { ToastComponent } from './toast/toast.component';
     CartComponent,
     ProductCardComponent,
     ProductDetailModalComponent,
+    ProductSeoPageComponent,
     ToastComponent
   ],
   imports: [

@@ -52,7 +52,7 @@
                 By Accords
                 <span class="section-count-badge" *ngIf="selectedAccords.length">{{ selectedAccords.length }}</span>
               </span>
-              <span class="accordion-symbol" aria-hidden="true">{{ accordSectionOpen ? '−' : '+' }}</span>
+              <span class="accordion-symbol" aria-hidden="true">{{accordSectionOpen ? '-' : '+'}}</span>
             </button>
             <button
               *ngIf="selectedAccords.length"
@@ -84,6 +84,50 @@
           </div>
         </section>
 
+        <!-- By Fragrance Family -->
+        <section class="filter-accordion">
+          <div class="accordion-header-row">
+            <button type="button" class="accordion-toggle" aria-controls="family-filter-options" [attr.aria-expanded]="familySectionOpen" (click)="familySectionOpen = !familySectionOpen">
+              <span class="accordion-title">By Family <span class="section-count-badge" *ngIf="selectedFamilies.length">{{ selectedFamilies.length }}</span></span>
+              <span class="accordion-symbol" aria-hidden="true">{{ familySectionOpen ? '-' : '+' }}</span>
+            </button>
+            <button *ngIf="selectedFamilies.length" type="button" class="section-clear-btn" (click)="clearFamilies()">Clear</button>
+          </div>
+          <div id="family-filter-options" class="accordion-panel" [class.is-open]="familySectionOpen">
+            <div class="accordion-panel-inner">
+              <div class="checkbox-filter-list" role="group" aria-label="Filter products by fragrance family">
+                <label class="checkbox-filter-item" *ngFor="let family of familyOptions" [class.is-checked]="selectedFamilies.includes(family)">
+                  <input type="checkbox" class="filter-checkbox-input" [checked]="selectedFamilies.includes(family)" (change)="setFamilyFilter(family)" />
+                  <span class="filter-item-label">{{ family }}</span>
+                  <span class="filter-item-count">{{ getFamilyCount(family) }}</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Combo Sets -->
+        <section class="filter-accordion">
+          <div class="accordion-header-row">
+            <button type="button" class="accordion-toggle" aria-controls="combo-filter-options" [attr.aria-expanded]="comboSectionOpen" (click)="comboSectionOpen = !comboSectionOpen">
+              <span class="accordion-title">Combo Sets <span class="section-count-badge" *ngIf="selectedComboSetIds.length">{{ selectedComboSetIds.length }}</span></span>
+              <span class="accordion-symbol" aria-hidden="true">{{comboSectionOpen ? '-' : '+'}}</span>
+            </button>
+            <button *ngIf="selectedComboSetIds.length" type="button" class="section-clear-btn" (click)="clearComboSets()">Clear</button>
+          </div>
+          <div id="combo-filter-options" class="accordion-panel" [class.is-open]="comboSectionOpen">
+            <div class="accordion-panel-inner">
+              <div class="checkbox-filter-list" role="group" aria-label="Filter by combo set">
+                <label class="checkbox-filter-item" *ngFor="let combo of comboSetOptions" [class.is-checked]="selectedComboSetIds.includes(combo.idBase)">
+                  <input type="checkbox" class="filter-checkbox-input" [checked]="selectedComboSetIds.includes(combo.idBase)" (change)="setComboSetFilter(combo.idBase)" />
+                  <span class="filter-item-label">{{ combo.title }}</span>
+                  <span class="filter-item-count">1</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </section>
+
         <!-- By Gender -->
         <section class="filter-accordion">
           <div class="accordion-header-row">
@@ -97,7 +141,7 @@
                 By Gender
                 <span class="section-count-badge" *ngIf="selectedGenders.length">{{ selectedGenders.length }}</span>
               </span>
-              <span class="accordion-symbol" aria-hidden="true">{{ genderSectionOpen ? '−' : '+' }}</span>
+              <span class="accordion-symbol" aria-hidden="true">{{genderSectionOpen ? '-' : '+'}}</span>
             </button>
             <button
               *ngIf="selectedGenders.length"
@@ -141,7 +185,7 @@
                 By Price
                 <span class="section-count-badge" *ngIf="isPriceFiltered">1</span>
               </span>
-              <span class="accordion-symbol" aria-hidden="true">{{ priceSectionOpen ? '−' : '+' }}</span>
+              <span class="accordion-symbol" aria-hidden="true">{{priceSectionOpen ? '-' : '+'}}</span>
             </button>
             <button
               *ngIf="isPriceFiltered"

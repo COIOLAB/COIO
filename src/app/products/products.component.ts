@@ -33,6 +33,8 @@ export class ProductsComponent implements OnInit {
   readonly skeletonPlaceholders = Array.from({ length: 6 }, (_, i) => i);
 
   activeFilter = 'all';
+  selectedFamilies: Array<'Fresh' | 'Floral' | 'Woody'> = [];
+  selectedComboSetIds: string[] = [];
   selectedAccords: string[] = [];
   selectedGenders: Array<'Male' | 'Female' | 'Unisex'> = [];
   priceFilter = 0;
@@ -40,9 +42,11 @@ export class ProductsComponent implements OnInit {
   sortBy: SortOption = 'featured';
 
   mobileFiltersOpen = false;
-  accordSectionOpen = true;
-  genderSectionOpen = true;
-  priceSectionOpen = true;
+  accordSectionOpen = false;
+  familySectionOpen = false;
+  genderSectionOpen = false;
+  priceSectionOpen = false;
+  comboSectionOpen = false;
 
   isLoading = true;
   loadError = '';
@@ -54,12 +58,16 @@ export class ProductsComponent implements OnInit {
   constructor(
     private readonly cartService: CartService,
     private readonly firebaseService: FirebaseService
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.scrollToTop();
     const filter: string | null = sessionStorage.getItem('filter');
-    this.activeFilter = filter ? filter : 'all';
+    if (filter === 'Fresh' || filter === 'Floral' || filter === 'Woody') {
+      this.selectedFamilies = [filter];
+    } else {
+      this.activeFilter = filter || 'all';
+    }
     this.loadFirebaseCatalog();
   }
 
@@ -74,6 +82,7 @@ export class ProductsComponent implements OnInit {
       this.cards = remoteCards
         .map((card, sourceIndex) => ({
           ...card,
+          images: this.comboImageFor(card) ? [this.comboImageFor(card)!, ...(card.images || []).slice(1)] : card.images,
           accords: ACCORD_PROFILES[card.idBase] ?? card.accords ?? [],
           sourceIndex
         }))
@@ -114,8 +123,15 @@ export class ProductsComponent implements OnInit {
   }
 
   setFilter(filter: string): void {
-    this.activeFilter = filter;
+    if (filter === 'Fresh' || filter === 'Floral' || filter === 'Woody') {
+      this.activeFilter = 'all';
+      this.selectedFamilies = [filter];
+    } else {
+      this.activeFilter = filter;
+      this.selectedFamilies = [];
+    }
     this.selectedAccords = [];
+    this.selectedComboSetIds = [];
     sessionStorage.setItem('filter', filter);
   }
 
@@ -123,6 +139,8 @@ export class ProductsComponent implements OnInit {
     this.activeFilter = 'all';
     this.selectedAccords = [];
     this.selectedGenders = [];
+    this.selectedFamilies = [];
+    this.selectedComboSetIds = [];
     this.searchQuery = '';
     this.sortBy = 'featured';
     this.priceFilter = this.maxAvailablePrice;
@@ -155,6 +173,26 @@ export class ProductsComponent implements OnInit {
 
   clearGenders(): void {
     this.selectedGenders = [];
+  }
+
+  setFamilyFilter(family: 'Fresh' | 'Floral' | 'Woody'): void {
+    this.selectedFamilies = this.selectedFamilies.includes(family)
+      ? this.selectedFamilies.filter(selected => selected !== family)
+      : [...this.selectedFamilies, family];
+  }
+
+  clearFamilies(): void {
+    this.selectedFamilies = [];
+  }
+
+  setComboSetFilter(idBase: string): void {
+    this.selectedComboSetIds = this.selectedComboSetIds.includes(idBase)
+      ? this.selectedComboSetIds.filter(selected => selected !== idBase)
+      : [...this.selectedComboSetIds, idBase];
+  }
+
+  clearComboSets(): void {
+    this.selectedComboSetIds = [];
   }
 
   resetPriceFilter(): void {
@@ -199,6 +237,8 @@ export class ProductsComponent implements OnInit {
   get activeFilterCount(): number {
     return (
       (this.activeFilter !== 'all' ? 1 : 0) +
+      this.selectedFamilies.length +
+      this.selectedComboSetIds.length +
       this.selectedAccords.length +
       this.selectedGenders.length +
       (this.isPriceFiltered ? 1 : 0) +
@@ -212,11 +252,28 @@ export class ProductsComponent implements OnInit {
     if (this.activeFilter !== 'all') {
       chips.push({
         key: `category:${this.activeFilter}`,
-        label: `Family: ${this.activeFilter}`,
+        label: this.activeFilter === 'Combo' ? 'Combo sets' : `Family: ${this.activeFilter}`,
         remove: () => {
           this.activeFilter = 'all';
           sessionStorage.removeItem('filter');
         }
+      });
+    }
+
+    for (const family of this.selectedFamilies) {
+      chips.push({
+        key: `family:${family}`,
+        label: `Family: ${family}`,
+        remove: () => this.setFamilyFilter(family)
+      });
+    }
+
+    for (const idBase of this.selectedComboSetIds) {
+      const combo = this.cards.find(card => card.idBase === idBase);
+      chips.push({
+        key: `combo:${idBase}`,
+        label: combo?.title ?? 'Combo set',
+        remove: () => this.setComboSetFilter(idBase)
       });
     }
 
@@ -277,6 +334,29 @@ export class ProductsComponent implements OnInit {
     return this.cards.filter(card => card.gender === gender).length;
   }
 
+  get familyOptions(): Array<'Fresh' | 'Floral' | 'Woody'> {
+    return (['Fresh', 'Floral', 'Woody'] as const).filter(family =>
+      this.cards.some(card => card.dataName === family)
+    );
+  }
+
+  getFamilyCount(family: 'Fresh' | 'Floral' | 'Woody'): number {
+    return this.cards.filter(card => card.dataName === family).length;
+  }
+
+  get comboSetOptions(): CatalogItem[] {
+    return this.cards.filter(card => card.dataName === 'Combo');
+  }
+
+  private comboImageFor(card: CatalogItem): string | null {
+    const comboImages: Record<string, string> = {
+      'evaraa-combo-01': 'assets/images/evaraa/combo-box-01.png',
+      'evaraa-combo-02': 'assets/images/evaraa/combo-box-02.png',
+      'evaraa-combo-03': 'assets/images/evaraa/combo-box-03.png'
+    };
+    return comboImages[card.idBase] ?? null;
+  }
+
   getAccordColor(accord: string): string {
     return getAccordColor(accord);
   }
@@ -287,6 +367,12 @@ export class ProductsComponent implements OnInit {
 
     const filtered = this.cards.filter(card => {
       if (this.activeFilter !== 'all' && card.dataName !== this.activeFilter) {
+        return false;
+      }
+      if (this.selectedFamilies.length && !this.selectedFamilies.includes(card.dataName as 'Fresh' | 'Floral' | 'Woody')) {
+        return false;
+      }
+      if (this.selectedComboSetIds.length && !this.selectedComboSetIds.includes(card.idBase)) {
         return false;
       }
       if (this.selectedAccords.length && !this.selectedAccords.some(accord => card.accords.includes(accord))) {

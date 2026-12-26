@@ -64,7 +64,13 @@ function getOrdersCollection() {
     projectId: serviceAccount.project_id
   });
 
-  return getFirestore(app).collection('orders');
+  const databaseId = process.env.FIRESTORE_DATABASE_ID || 'default';
+  console.info('[save-order] Firestore target', {
+    projectId: serviceAccount.project_id,
+    databaseId
+  });
+
+  return getFirestore(app, databaseId).collection('orders');
 }
 
 exports.handler = async event => {

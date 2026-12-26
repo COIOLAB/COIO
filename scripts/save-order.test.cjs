@@ -3,6 +3,7 @@ const { test } = require('node:test');
 const Module = require('node:module');
 
 const writes = [];
+let selectedDatabaseId;
 const originalLoad = Module._load;
 Module._load = function (request, parent, isMain) {
   if (request === 'firebase-admin/app') {
@@ -15,13 +16,16 @@ Module._load = function (request, parent, isMain) {
 
   if (request === 'firebase-admin/firestore') {
     return {
-      getFirestore: app => ({
+      getFirestore: (app, databaseId) => {
+        selectedDatabaseId = databaseId;
+        return {
         collection: name => ({
           doc: id => ({
             create: async data => writes.push({ app, name, id, data })
           })
         })
-      })
+        };
+      }
     };
   }
 
@@ -64,6 +68,7 @@ test('save-order validates POST requests and writes an order with pending status
   assert.equal(writes[0].name, 'orders');
   assert.equal(writes[0].id, validOrder.orderId);
   assert.equal(writes[0].data.status, 'pending');
+  assert.equal(selectedDatabaseId, 'default');
 
   process.env.FIREBASE_SERVICE_ACCOUNT_JSON = '';
   response = await handler({ httpMethod: 'POST', body: JSON.stringify(validOrder) });

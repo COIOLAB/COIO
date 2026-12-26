@@ -52,7 +52,7 @@ export class ReviewListComponent implements OnInit {
 
   private async loadFirebaseReviews(): Promise<void> {
     try {
-      const remoteReviews = await this.firebaseService.getCollection<Review>('reviews');
+      const remoteReviews = await this.firebaseService.getApprovedReviews<Review>();
       const approvedReviews = remoteReviews.filter(
         item => item.approved === true &&
           typeof item.name === 'string' &&

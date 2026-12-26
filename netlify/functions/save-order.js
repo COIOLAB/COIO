@@ -46,7 +46,10 @@ function getOrdersCollection() {
   let serviceAccount;
   try {
     serviceAccount = JSON.parse(rawCredentials);
-  } catch {
+  } catch (error) {
+    console.error('[save-order] Firebase service-account JSON could not be parsed', {
+      message: error instanceof Error ? error.message : 'Invalid JSON.'
+    });
     throw new Error('FIREBASE_CREDENTIALS_INVALID_JSON');
   }
 
@@ -105,7 +108,7 @@ exports.handler = async event => {
   } catch (error) {
     const configurationErrors = {
       FIREBASE_CREDENTIALS_MISSING: 'Firebase Admin credentials are not configured for this deploy context.',
-      FIREBASE_CREDENTIALS_INVALID_JSON: 'Firebase Admin credentials are not valid JSON.',
+      FIREBASE_CREDENTIALS_INVALID_JSON: 'Firebase Admin credentials must be the raw service-account JSON, without surrounding quotes or code fences.',
       FIREBASE_CREDENTIALS_INCOMPLETE: 'Firebase Admin credentials are missing required fields.'
     };
     const errorMessage = error instanceof Error ? error.message : '';

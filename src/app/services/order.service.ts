@@ -80,30 +80,34 @@ export class OrderService {
     const order = this.buildOrderPayload(items, customer);
     const whatsappUrl = this.buildWhatsAppUrl(order);
 
-    const sheetConfigured = true;
+    const sheetConfigured = Boolean(ORDER_CONFIG.googleSheetsWebhookUrl);
     let sheetLogged = false;
     let sheetError: string | undefined;
     let firebaseLogged = false;
     let firebaseError: string | undefined;
 
-    try {
-      const response = await fetch('/.netlify/functions/order-sheet', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(order)
-      });
-      const payload = await response.json().catch(() => null) as { ok?: boolean; error?: string } | null;
-      if (!response.ok) {
-        throw new Error(payload?.error || `Google Sheets function returned HTTP ${response.status}.`);
+    if (sheetConfigured) {
+      try {
+        // Apps Script handles text/plain without a CORS preflight and returns
+        // Access-Control-Allow-Origin: * when deployed with "Who has access: Anyone".
+        const response = await fetch(ORDER_CONFIG.googleSheetsWebhookUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(order)
+        });
+        if (!response.ok) {
+          throw new Error(`Google Sheets webhook returned HTTP ${response.status}.`);
+        }
+        const payload = await response.json().catch(() => null) as { ok?: boolean; error?: string } | null;
+        if (!payload?.ok) {
+          throw new Error(payload?.error || 'Google Sheets webhook returned an unexpected response.');
+        }
+        sheetLogged = true;
+        console.info('[Google Sheets order logged]', { orderId: order.orderId, payload });
+      } catch (error) {
+        sheetError = error instanceof Error ? error.message : 'Unable to submit order to Google Sheets.';
+        console.error('[Google Sheets order request failed]', { orderId: order.orderId, error });
       }
-      if (!payload?.ok) {
-        throw new Error(payload?.error || 'Google Sheets function returned an unexpected response.');
-      }
-      sheetLogged = true;
-      console.info('[Google Sheets order logged]', { orderId: order.orderId, payload });
-    } catch (error) {
-      sheetError = error instanceof Error ? error.message : 'Unable to submit order to Google Sheets.';
-      console.error('[Google Sheets order request failed]', { orderId: order.orderId, error });
     }
 
     try {

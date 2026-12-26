@@ -28,7 +28,7 @@ Module._load = function (request, parent, isMain) {
   return originalLoad.call(this, request, parent, isMain);
 };
 
-const { handler } = require('./save-order.js');
+const { handler } = require('../netlify/functions/save-order.js');
 
 const validOrder = {
   orderId: 'EVARAA-20261226-1234',

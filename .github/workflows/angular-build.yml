@@ -6,6 +6,13 @@ on:
   pull_request:
     branches: [Evaara]
 
+permissions:
+  contents: read
+
+concurrency:
+  group: angular-build-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   production-build:
     runs-on: ubuntu-latest

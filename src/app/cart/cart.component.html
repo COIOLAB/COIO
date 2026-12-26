@@ -24,9 +24,9 @@
         </p>
 
         <div class="alert alert-success py-2 px-3 small mb-2" *ngIf="lastResult.firebaseLogged">
-          Order saved to Firebase.
+          Order Placed successfully.
         </div>
-        <div class="alert alert-warning py-2 px-3 small mb-2" *ngIf="!lastResult.firebaseLogged">
+        <!-- <div class="alert alert-warning py-2 px-3 small mb-2" *ngIf="!lastResult.firebaseLogged">
           Could not save the order to Firebase{{ lastResult.firebaseError ? ': ' + lastResult.firebaseError : '' }}.
         </div>
         <div class="alert alert-success py-2 px-3 small mb-2" *ngIf="lastResult.sheetLogged">
@@ -36,11 +36,11 @@
           *ngIf="lastResult.sheetConfigured && !lastResult.sheetLogged">
           Could not log the order to Google Sheets{{ lastResult.sheetError ? ': ' + lastResult.sheetError : '' }}. You
           can still download the CSV below.
-        </div>
-        <div class="alert alert-info py-2 px-3 small mb-2" *ngIf="!lastResult.sheetConfigured">
+        </div> -->
+        <!-- <div class="alert alert-info py-2 px-3 small mb-2" *ngIf="!lastResult.sheetConfigured">
           WhatsApp opened with your order. Connect your Google Sheets Web App URL in
           <code>order.config.ts</code> to auto-log orders, or download the Excel CSV below.
-        </div>
+        </div> -->
 
         <div class="d-grid gap-2 mt-3">
           <a class="btn btn-success" [href]="lastResult.whatsappUrl" target="_blank" rel="noopener">
@@ -59,11 +59,13 @@
       <div class="cart-empty" *ngIf="!lastResult && items.length === 0">
         <div class="cart-empty-icon" aria-hidden="true">
           <svg xmlns="http://www.w3.org/2000/svg" width="34" height="34" fill="currentColor" viewBox="0 0 16 16">
-            <path d="M0 1.5A.5.5 0 0 1 .5 1H2a.5.5 0 0 1 .485.379L2.89 3H14.5a.5.5 0 0 1 .49.598l-1 5a.5.5 0 0 1-.465.401l-9.397.472L4.415 11H13a.5.5 0 0 1 0 1H4a.5.5 0 0 1-.491-.408L2.01 3.607 1.61 2H.5a.5.5 0 0 1-.5-.5M3.102 4l.84 4.479 9.144-.459L13.89 4zM5 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4m7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4m-7 1a1 1 0 1 1 0 2 1 1 0 0 1 0-2m7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2"/>
+            <path
+              d="M0 1.5A.5.5 0 0 1 .5 1H2a.5.5 0 0 1 .485.379L2.89 3H14.5a.5.5 0 0 1 .49.598l-1 5a.5.5 0 0 1-.465.401l-9.397.472L4.415 11H13a.5.5 0 0 1 0 1H4a.5.5 0 0 1-.491-.408L2.01 3.607 1.61 2H.5a.5.5 0 0 1-.5-.5M3.102 4l.84 4.479 9.144-.459L13.89 4zM5 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4m7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4m-7 1a1 1 0 1 1 0 2 1 1 0 0 1 0-2m7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2" />
           </svg>
         </div>
         <h6 class="cart-empty-title">Your cart is empty</h6>
-        <p class="cart-empty-copy">Explore THE EVARAA Eau De Parfum singles and curated gift sets to add your favourite scent.</p>
+        <p class="cart-empty-copy">Explore THE EVARAA Eau De Parfum singles and curated gift sets to add your favourite
+          scent.</p>
         <button type="button" class="btn btn-evaraa cart-empty-cta" (click)="browseProducts()">
           Browse Fragrances
         </button>

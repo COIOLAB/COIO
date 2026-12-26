@@ -13,6 +13,9 @@ import { FooterComponent } from './footer/footer.component';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { ReviewListComponent } from './review-list/review-list.component';
 import { CartComponent } from './cart/cart.component';
+import { ProductCardComponent } from './products/product-card/product-card.component';
+import { ProductDetailModalComponent } from './products/product-detail-modal/product-detail-modal.component';
+import { ToastComponent } from './toast/toast.component';
 
 @NgModule({
   declarations: [
@@ -24,7 +27,10 @@ import { CartComponent } from './cart/cart.component';
     ProductsComponent,
     FooterComponent,
     ReviewListComponent,
-    CartComponent
+    CartComponent,
+    ProductCardComponent,
+    ProductDetailModalComponent,
+    ToastComponent
   ],
   imports: [
     BrowserModule,

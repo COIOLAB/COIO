@@ -1,58 +1,24 @@
 import { Component, HostListener, OnInit } from '@angular/core';
+import {
+  ACCORD_ORDER,
+  ACCORD_PROFILES,
+  CatalogItem,
+  EXCLUDED_FILTER_ACCORDS,
+  SizeOption,
+  getAccordColor
+} from '../config/accord.utils';
 import { ORDER_CONFIG } from '../config/order.config';
 import { Product } from '../models/cart.model';
 import { CartService } from '../services/cart.service';
 import { FirebaseService } from '../services/firebase.service';
 
-export interface SizeOption {
+export type SortOption = 'featured' | 'price-asc' | 'price-desc' | 'newest' | 'popularity';
+
+export interface ActiveFilterChip {
+  key: string;
   label: string;
-  price: number;
+  remove: () => void;
 }
-
-export interface CatalogItem {
-  idBase: string;
-  orderSeq?: number;
-  title: string;
-  subtitle: string;
-  description: string;
-  dataName: 'Fresh' | 'Floral' | 'Woody' | 'Combo';
-  gender?: 'Male' | 'Female' | 'Unisex';
-  images: string[];
-  accords: string[];
-  notes: {
-    top: string;
-    middle: string;
-    base: string;
-  };
-  sizes: SizeOption[];
-}
-
-const ACCORD_PROFILES: Record<string, string[]> = {
-  'evaraa-icon': ['Powdery', 'Woody', 'Warm Spicy', 'Aromatic', 'Lavender', 'Vanilla', 'Fresh Spicy', 'Musky', 'Tobacco', 'Herbal'],
-  'evaraa-noir': ['Leather', 'Fruity', 'Animalic', 'Sweet', 'Amber', 'Smoky', 'Warm Spicy', 'Woody'],
-  'evaraa-nomad': ['Fresh', 'Amber', 'Citrus', 'Aromatic', 'Musky', 'Woody', 'Lavender', 'Herbal', 'Warm Spicy'],
-  'evaraa-belle': ['White Floral', 'Floral', 'Tuberose', 'Animalic', 'Green'],
-  'evaraa-allure': ['White Floral', 'Citrus', 'Sweet', 'Amber', 'Vanilla', 'Fruity', 'Powdery', 'Musky', 'Fresh'],
-  'evaraa-aura': ['White Floral', 'Tuberose', 'Citrus', 'Animalic', 'Vanilla'],
-  'evaraa-wanted': ['Vanilla', 'Woody', 'Fresh Spicy', 'Powdery', 'Fresh', 'Sweet'],
-  'evaraa-breeze': ['Aromatic', 'Green', 'Marine', 'Fresh Spicy', 'Lavender', 'Woody', 'Salty'],
-  'evaraa-sense': ['Fruity', 'Citrus', 'Aquatic', 'Fresh', 'Warm Spicy', 'Amber', 'Sweet', 'Animalic', 'Musky', 'Aromatic']
-};
-
-const ACCORD_COLORS: Record<string, string> = {
-  Sweet: '#FF4D8D', Powdery: '#B58BFF', Woody: '#A65E2E', Floral: '#FF5FA2',
-  Aromatic: '#00BFA6', Animalic: '#B56B3A', Citrus: '#DFFF00', 'Fresh Spicy': '#8BC34A',
-  Balsamic: '#C58A45', 'Warm Spicy': '#FF5722', Green: '#00C853', Fresh: '#40D9F2',
-  Musky: '#D6A6E8', 'Soft Spicy': '#FF8A65', Amber: '#FF9800', Fruity: '#FF3D2E',
-  Earthy: '#8D8060', 'White Floral': '#F5F5F5', Vanilla: '#FFF176', Rose: '#FF1493',
-  Herbal: '#66BB6A', Patchouli: '#827717', Lactonic: '#F8D7E8', Aldehydic: '#B3E5FC',
-  Aquatic: '#00BCD4', Smoky: '#8D8795', Leather: '#795548', Soapy: '#B2EBF2',
-  Violet: '#9C27B0', Ozonic: '#80DEEA', Lavender: '#967BB6', Tobacco: '#704214',
-  Marine: '#006994', Salty: '#A9C9D8', Tuberose: '#FFF0F5', 'Gift Set': '#D4AF37',
-  Spicy: '#C62828'
-};
-
-const ACCORD_ORDER = Object.keys(ACCORD_COLORS);
 
 @Component({
   selector: 'app-products',
@@ -60,73 +26,87 @@ const ACCORD_ORDER = Object.keys(ACCORD_COLORS);
   styleUrls: ['./products.component.css']
 })
 export class ProductsComponent implements OnInit {
-[x: string]: any;
   readonly currencySymbol = ORDER_CONFIG.currencySymbol;
   readonly totalCount$ = this.cartService.totalCount$;
   readonly totalAmount$ = this.cartService.totalAmount$;
+  readonly genderOptions: Array<'Male' | 'Female' | 'Unisex'> = ['Male', 'Female', 'Unisex'];
+  readonly skeletonPlaceholders = Array.from({ length: 6 }, (_, i) => i);
 
   activeFilter = 'all';
   selectedAccords: string[] = [];
   selectedGenders: Array<'Male' | 'Female' | 'Unisex'> = [];
   priceFilter = 0;
+  searchQuery = '';
+  sortBy: SortOption = 'featured';
+
   mobileFiltersOpen = false;
   accordSectionOpen = true;
   genderSectionOpen = true;
   priceSectionOpen = true;
+
+  isLoading = true;
+  loadError = '';
   selectedSizeIndex: Record<string, number> = {};
-  cardSlideIndex: Record<string, number> = {};
-
   modalItem: CatalogItem | null = null;
-  modalSlideIndex = 0;
-
   cards: CatalogItem[] = [];
+  private sourceIndexById = new Map<string, number>();
 
   constructor(
     private readonly cartService: CartService,
     private readonly firebaseService: FirebaseService
-  ) { }
+  ) {}
 
   ngOnInit(): void {
-    this.ScrollToTop();
+    this.scrollToTop();
     const filter: string | null = sessionStorage.getItem('filter');
     this.activeFilter = filter ? filter : 'all';
     this.loadFirebaseCatalog();
   }
 
-  private async loadFirebaseCatalog(): Promise<void> {
+  async loadFirebaseCatalog(): Promise<void> {
+    this.isLoading = true;
+    this.loadError = '';
+
     try {
       const remoteCards = await this.firebaseService.getCollection<CatalogItem>('products');
-      if (remoteCards.length) {
-        this.cards = remoteCards
-          .map((card, sourceIndex) => ({
-            ...card,
-            accords: ACCORD_PROFILES[card.idBase] ?? card.accords ?? [],
-            sourceIndex
-          }))
-          .sort((a, b) => {
-            const aOrder = a.orderSeq ?? Number.POSITIVE_INFINITY;
-            const bOrder = b.orderSeq ?? Number.POSITIVE_INFINITY;
-            return aOrder - bOrder || a.sourceIndex - b.sourceIndex;
-          })
-          .map(({ sourceIndex: _sourceIndex, ...card }) => card);
-        for (const card of this.cards) {
-          this.selectedSizeIndex[card.idBase] = card.sizes.length > 1 ? 1 : 0;
-          this.cardSlideIndex[card.idBase] = 0;
-        }
-        this.priceFilter = this.maxAvailablePrice;
+      this.sourceIndexById.clear();
+
+      this.cards = remoteCards
+        .map((card, sourceIndex) => ({
+          ...card,
+          accords: ACCORD_PROFILES[card.idBase] ?? card.accords ?? [],
+          sourceIndex
+        }))
+        .sort((a, b) => {
+          const aOrder = a.orderSeq ?? Number.POSITIVE_INFINITY;
+          const bOrder = b.orderSeq ?? Number.POSITIVE_INFINITY;
+          return aOrder - bOrder || a.sourceIndex - b.sourceIndex;
+        })
+        .map(({ sourceIndex, ...card }, sortedIndex) => {
+          this.sourceIndexById.set(card.idBase, sortedIndex);
+          return card;
+        });
+
+      for (const card of this.cards) {
+        this.selectedSizeIndex[card.idBase] = card.sizes.length > 1 ? 1 : 0;
       }
+      this.priceFilter = this.maxAvailablePrice;
     } catch (error) {
-      // Keep the bundled catalog available if Firebase is not configured or offline.
-      console.warn('Firebase catalog unavailable; using local catalog.', error);
+      this.loadError = 'Unable to load the fragrance catalog right now. Please try again.';
+      console.warn('Firebase catalog unavailable:', error);
+    } finally {
+      this.isLoading = false;
     }
   }
 
   @HostListener('document:keydown.escape')
   onEscapeKey(): void {
-    this.closeModal();
+    if (this.mobileFiltersOpen) {
+      this.mobileFiltersOpen = false;
+    }
   }
 
-  ScrollToTop(): void {
+  scrollToTop(): void {
     window.scrollTo({
       top: 0,
       behavior: 'smooth'
@@ -136,15 +116,21 @@ export class ProductsComponent implements OnInit {
   setFilter(filter: string): void {
     this.activeFilter = filter;
     this.selectedAccords = [];
-    this.mobileFiltersOpen = false;
+    sessionStorage.setItem('filter', filter);
   }
 
   resetFilters(): void {
     this.activeFilter = 'all';
     this.selectedAccords = [];
     this.selectedGenders = [];
+    this.searchQuery = '';
+    this.sortBy = 'featured';
     this.priceFilter = this.maxAvailablePrice;
     sessionStorage.removeItem('filter');
+  }
+
+  clearSearch(): void {
+    this.searchQuery = '';
   }
 
   setAccordFilter(accord: string): void {
@@ -157,10 +143,22 @@ export class ProductsComponent implements OnInit {
     return this.selectedAccords.includes(accord);
   }
 
+  clearAccords(): void {
+    this.selectedAccords = [];
+  }
+
   setGenderFilter(filter: 'Male' | 'Female' | 'Unisex'): void {
     this.selectedGenders = this.selectedGenders.includes(filter)
       ? this.selectedGenders.filter(selected => selected !== filter)
       : [...this.selectedGenders, filter];
+  }
+
+  clearGenders(): void {
+    this.selectedGenders = [];
+  }
+
+  resetPriceFilter(): void {
+    this.priceFilter = this.maxAvailablePrice;
   }
 
   setPriceFilter(event: Event): void {
@@ -190,50 +188,188 @@ export class ProductsComponent implements OnInit {
       : 0;
   }
 
+  get isPriceFiltered(): boolean {
+    return this.maxAvailablePrice > 0 && this.priceFilter < this.maxAvailablePrice;
+  }
+
+  get hasPopularityData(): boolean {
+    return this.cards.some(card => typeof card.popularity === 'number' && Number.isFinite(card.popularity));
+  }
+
+  get activeFilterCount(): number {
+    return (
+      (this.activeFilter !== 'all' ? 1 : 0) +
+      this.selectedAccords.length +
+      this.selectedGenders.length +
+      (this.isPriceFiltered ? 1 : 0) +
+      (this.searchQuery.trim() ? 1 : 0)
+    );
+  }
+
+  get activeFilterChips(): ActiveFilterChip[] {
+    const chips: ActiveFilterChip[] = [];
+
+    if (this.activeFilter !== 'all') {
+      chips.push({
+        key: `category:${this.activeFilter}`,
+        label: `Family: ${this.activeFilter}`,
+        remove: () => {
+          this.activeFilter = 'all';
+          sessionStorage.removeItem('filter');
+        }
+      });
+    }
+
+    if (this.searchQuery.trim()) {
+      const q = this.searchQuery.trim();
+      chips.push({
+        key: `search:${q}`,
+        label: `Search: "${q}"`,
+        remove: () => {
+          this.searchQuery = '';
+        }
+      });
+    }
+
+    for (const accord of this.selectedAccords) {
+      chips.push({
+        key: `accord:${accord}`,
+        label: accord,
+        remove: () => this.setAccordFilter(accord)
+      });
+    }
+
+    for (const gender of this.selectedGenders) {
+      chips.push({
+        key: `gender:${gender}`,
+        label: gender,
+        remove: () => this.setGenderFilter(gender)
+      });
+    }
+
+    if (this.isPriceFiltered) {
+      chips.push({
+        key: 'price',
+        label: `Up to ${this.currencySymbol}${this.priceFilter}`,
+        remove: () => this.resetPriceFilter()
+      });
+    }
+
+    return chips;
+  }
+
   get accordOptions(): string[] {
-    const available = new Set(this.cards.flatMap(card => card.accords || []));
+    const available = new Set(
+      this.cards
+        .flatMap(card => card.accords || [])
+        .filter(accord => !EXCLUDED_FILTER_ACCORDS.has(accord.trim().toLowerCase()))
+    );
     const ordered = ACCORD_ORDER.filter(accord => available.has(accord));
     const additional = [...available].filter(accord => !ACCORD_ORDER.includes(accord)).sort();
     return [...ordered, ...additional];
   }
 
+  getAccordCount(accord: string): number {
+    return this.cards.filter(card => (card.accords || []).includes(accord)).length;
+  }
+
+  getGenderCount(gender: 'Male' | 'Female' | 'Unisex'): number {
+    return this.cards.filter(card => card.gender === gender).length;
+  }
+
   getAccordColor(accord: string): string {
-    return ACCORD_COLORS[accord] ?? '#E6E6E6';
-  }
-
-  getAccordTextColor(accord: string): string {
-    const hex = this.getAccordColor(accord).replace('#', '');
-    const red = parseInt(hex.slice(0, 2), 16);
-    const green = parseInt(hex.slice(2, 4), 16);
-    const blue = parseInt(hex.slice(4, 6), 16);
-    return (red * 299 + green * 587 + blue * 114) / 1000 >= 150 ? '#111111' : '#FFFFFF';
-  }
-
-  getGenderSymbol(gender: NonNullable<CatalogItem['gender']>): string {
-    switch (gender) {
-      case 'Male': return '\u2642';
-      case 'Female': return '\u2640';
-      case 'Unisex': return '\u26A5';
-    }
+    return getAccordColor(accord);
   }
 
   get filteredCards(): CatalogItem[] {
     const maxPrice = this.priceFilter;
-    return this.cards.filter(card =>
-      (this.activeFilter === 'all' || card.dataName === this.activeFilter) &&
-      (!this.selectedAccords.length || this.selectedAccords.some(accord => card.accords.includes(accord))) &&
-      (!this.selectedGenders.length || (!!card.gender && this.selectedGenders.includes(card.gender))) &&
-      card.sizes.some(size => size.price <= maxPrice)
-    );
+    const query = this.searchQuery.trim().toLowerCase();
+
+    const filtered = this.cards.filter(card => {
+      if (this.activeFilter !== 'all' && card.dataName !== this.activeFilter) {
+        return false;
+      }
+      if (this.selectedAccords.length && !this.selectedAccords.some(accord => card.accords.includes(accord))) {
+        return false;
+      }
+      if (this.selectedGenders.length && (!card.gender || !this.selectedGenders.includes(card.gender))) {
+        return false;
+      }
+      if (this.maxAvailablePrice > 0 && !card.sizes.some(size => size.price <= maxPrice)) {
+        return false;
+      }
+      if (query) {
+        const haystack = [
+          card.title,
+          card.subtitle,
+          card.description,
+          card.dataName,
+          card.gender || '',
+          ...(card.accords || []),
+          card.notes?.top || '',
+          card.notes?.middle || '',
+          card.notes?.base || ''
+        ]
+          .join(' ')
+          .toLowerCase();
+        if (!haystack.includes(query)) {
+          return false;
+        }
+      }
+      return true;
+    });
+
+    return this.sortCards(filtered);
+  }
+
+  private sortCards(items: CatalogItem[]): CatalogItem[] {
+    if (this.sortBy === 'featured') {
+      return items;
+    }
+
+    const copy = [...items];
+    switch (this.sortBy) {
+      case 'price-asc':
+        return copy.sort((a, b) => this.getActiveSize(a).price - this.getActiveSize(b).price);
+      case 'price-desc':
+        return copy.sort((a, b) => this.getActiveSize(b).price - this.getActiveSize(a).price);
+      case 'newest':
+        return copy.sort((a, b) => {
+          const aTime = this.parseCreatedAt(a.createdAt);
+          const bTime = this.parseCreatedAt(b.createdAt);
+          if (aTime !== bTime) {
+            return bTime - aTime;
+          }
+          return (this.sourceIndexById.get(b.idBase) ?? 0) - (this.sourceIndexById.get(a.idBase) ?? 0);
+        });
+      case 'popularity':
+        return copy.sort((a, b) => (b.popularity ?? 0) - (a.popularity ?? 0));
+      default:
+        return copy;
+    }
+  }
+
+  private parseCreatedAt(value: string | number | undefined): number {
+    if (typeof value === 'number' && Number.isFinite(value)) {
+      return value;
+    }
+    if (typeof value === 'string') {
+      const parsed = Date.parse(value);
+      return Number.isFinite(parsed) ? parsed : 0;
+    }
+    return 0;
+  }
+
+  getSelectedSizeIndex(item: CatalogItem): number {
+    return this.selectedSizeIndex[item.idBase] ?? 0;
   }
 
   getActiveSize(item: CatalogItem): SizeOption {
-    const idx = this.selectedSizeIndex[item.idBase] ?? 0;
+    const idx = this.getSelectedSizeIndex(item);
     return item.sizes[idx] || item.sizes[0];
   }
 
-  selectSize(item: CatalogItem, index: number, event?: Event): void {
-    event?.stopPropagation();
+  selectSize(item: CatalogItem, index: number): void {
     this.selectedSizeIndex[item.idBase] = index;
   }
 
@@ -254,58 +390,40 @@ export class ProductsComponent implements OnInit {
     };
   }
 
-  getCardSlide(item: CatalogItem): number {
-    return this.cardSlideIndex[item.idBase] ?? 0;
-  }
-
-  prevCardImage(item: CatalogItem, event: Event): void {
-    event.stopPropagation();
-    const current = this.getCardSlide(item);
-    this.cardSlideIndex[item.idBase] = (current - 1 + item.images.length) % item.images.length;
-  }
-
-  nextCardImage(item: CatalogItem, event: Event): void {
-    event.stopPropagation();
-    const current = this.getCardSlide(item);
-    this.cardSlideIndex[item.idBase] = (current + 1) % item.images.length;
-  }
-
-  setCardImage(item: CatalogItem, index: number, event: Event): void {
-    event.stopPropagation();
-    this.cardSlideIndex[item.idBase] = index;
-  }
-
   openModal(item: CatalogItem): void {
     this.modalItem = item;
-    this.modalSlideIndex = this.getCardSlide(item);
   }
 
   closeModal(): void {
     this.modalItem = null;
   }
 
-  prevModalSlide(): void {
-    if (!this.modalItem) return;
-    this.modalSlideIndex = (this.modalSlideIndex - 1 + this.modalItem.images.length) % this.modalItem.images.length;
+  getRelatedProducts(item: CatalogItem | null): CatalogItem[] {
+    if (!item) {
+      return [];
+    }
+    const itemAccords = new Set(item.accords || []);
+    return this.cards
+      .filter(candidate => candidate.idBase !== item.idBase)
+      .map(candidate => {
+        const sharedAccords = (candidate.accords || []).filter(a => itemAccords.has(a)).length;
+        const sameFamily = candidate.dataName === item.dataName ? 3 : 0;
+        return { candidate, score: sameFamily + sharedAccords };
+      })
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 3)
+      .map(entry => entry.candidate);
   }
 
-  nextModalSlide(): void {
-    if (!this.modalItem) return;
-    this.modalSlideIndex = (this.modalSlideIndex + 1) % this.modalItem.images.length;
+  addToCart(item: CatalogItem, quantity: number = 1): void {
+    this.cartService.addItem(this.toCartProduct(item), quantity);
   }
 
-  addToCart(item: CatalogItem, event?: Event): void {
-    event?.stopPropagation();
-    this.cartService.addItem(this.toCartProduct(item), 1);
-  }
-
-  increment(item: CatalogItem, event?: Event): void {
-    event?.stopPropagation();
+  increment(item: CatalogItem): void {
     this.cartService.increment(this.getProductId(item));
   }
 
-  decrement(item: CatalogItem, event?: Event): void {
-    event?.stopPropagation();
+  decrement(item: CatalogItem): void {
     this.cartService.decrement(this.getProductId(item));
   }
 
@@ -313,8 +431,11 @@ export class ProductsComponent implements OnInit {
     return this.cartService.getQuantity(this.getProductId(item));
   }
 
-  openCart(event?: Event): void {
-    event?.stopPropagation();
+  openCart(): void {
     this.cartService.openCart();
+  }
+
+  trackByIdBase(_index: number, item: CatalogItem): string {
+    return item.idBase;
   }
 }

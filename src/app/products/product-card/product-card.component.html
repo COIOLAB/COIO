@@ -1,0 +1,130 @@
+<article class="card product-card" (click)="openDetailsClick.emit()">
+  <div class="card-media">
+    <img
+      loading="lazy"
+      decoding="async"
+      class="card-media-img"
+      [src]="item.images[slideIndex]"
+      [alt]="item.title + ' — ' + item.subtitle" />
+
+    <button
+      *ngIf="item.images.length > 1"
+      type="button"
+      class="media-arrow media-prev"
+      aria-label="Previous product image"
+      (click)="prevImage($event)">
+      &#8249;
+    </button>
+    <button
+      *ngIf="item.images.length > 1"
+      type="button"
+      class="media-arrow media-next"
+      aria-label="Next product image"
+      (click)="nextImage($event)">
+      &#8250;
+    </button>
+
+    <div class="media-dots" *ngIf="item.images.length > 1" role="tablist" aria-label="Product image slides">
+      <button
+        *ngFor="let img of item.images; let i = index"
+        type="button"
+        class="media-dot"
+        [class.active]="slideIndex === i"
+        [attr.aria-label]="'View image ' + (i + 1) + ' of ' + item.images.length"
+        [attr.aria-selected]="slideIndex === i"
+        (click)="setImage(i, $event)">
+      </button>
+    </div>
+
+    <div class="card-top-badges">
+      <span
+        class="family-badge"
+        [style.--accord-color]="accordColor(item.dataName)"
+        [style.--badge-text]="accordTextColor(item.dataName)">
+        {{ item.dataName }}
+      </span>
+
+      <span
+        class="gender-badge"
+        *ngIf="item.gender"
+        [attr.title]="getGenderTooltip(item.gender)"
+        [attr.aria-label]="getGenderTooltip(item.gender)">
+        {{ item.gender }}
+      </span>
+    </div>
+  </div>
+
+  <div class="card-content">
+    <div class="card-head">
+      <div class="card-title-wrap">
+        <h3 class="card-title">
+          <button
+            type="button"
+            class="card-title-link"
+            (click)="openDetailsClick.emit(); $event.stopPropagation()">
+            {{ item.title }}
+          </button>
+        </h3>
+        <p class="card-subtitle">{{ item.subtitle }}</p>
+      </div>
+      <div class="card-price">{{ currencySymbol }}{{ activeSize.price }}</div>
+    </div>
+
+    <div class="size-selector" role="group" [attr.aria-label]="'Select size for ' + item.title">
+      <button
+        *ngFor="let size of item.sizes; let idx = index"
+        type="button"
+        class="size-pill"
+        [class.active]="activeSize.label === size.label"
+        [attr.aria-pressed]="activeSize.label === size.label"
+        (click)="onSelectSize(idx, $event)">
+        {{ size.label }}
+      </button>
+    </div>
+
+    <div class="card-accords" aria-label="Key fragrance accords">
+      <span
+        class="accord-tag"
+        *ngFor="let accord of visibleAccords"
+        [style.--accord-color]="accordColor(accord)"
+        [style.--accord-text]="accordTextColor(accord)">
+        {{ accord }}
+      </span>
+      <span *ngIf="extraAccordCount > 0" class="accord-more">+{{ extraAccordCount }}</span>
+    </div>
+
+    <div class="card-actions">
+      <button
+        *ngIf="quantity === 0"
+        type="button"
+        class="add-to-cart-btn"
+        [disabled]="justAdded"
+        (click)="onAddToCart($event)">
+        {{ justAdded ? 'Added ✓' : 'Add to Cart' }}
+      </button>
+
+      <div *ngIf="quantity > 0" class="in-cart-controls">
+        <div class="qty-stepper" role="group" [attr.aria-label]="'Quantity in cart for ' + item.title">
+          <button
+            type="button"
+            class="stepper-btn"
+            aria-label="Decrease quantity"
+            (click)="onDecrement($event)">
+            &minus;
+          </button>
+          <span class="stepper-val" aria-live="polite">{{ quantity }}</span>
+          <button
+            type="button"
+            class="stepper-btn"
+            aria-label="Increase quantity"
+            (click)="onIncrement($event)">
+            +
+          </button>
+        </div>
+        <button type="button" class="view-cart-btn" (click)="onViewCart($event)">
+          View Cart
+        </button>
+      </div>
+    </div>
+  </div>
+</article>

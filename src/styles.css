@@ -26048,13 +26048,17 @@ screen and (max-height: 300px) {
 
 .whatsapp-img {
 	position: fixed;
-	bottom: 3vw;
+	bottom: 18px;
 	border-radius: 50%;
-	right: 3vw;
-	/* width: 200px;
-    height: 50px; */
+	right: 18px;
 	display: block !important;
-	z-index: 99999 !important;
+	z-index: 1025 !important;
+	box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+	transition: transform 0.2s ease;
+}
+
+.whatsapp-img:hover {
+	transform: scale(1.06);
 }
 
 #filter-buttons button {
@@ -26075,24 +26079,8 @@ screen and (max-height: 300px) {
 	border-color: #162e44;
 }
 
-#filterable-cards .card {
-	width: 15rem;
-	border: 1px solid #efe3dc;
-	box-shadow: 0 4px 16px rgba(22, 46, 68, 0.06);
-}
-
 #filterable-cards .card.hide {
 	display: none;
-}
-
-@media (max-width: 600px) {
-	#filterable-cards {
-		justify-content: center;
-	}
-
-	#filterable-cards .card {
-		width: calc(100% / 2 - 10px);
-	}
 }
 
 .carousel-caption {
@@ -26102,14 +26090,6 @@ screen and (max-height: 300px) {
 
 .card-text:last-child {
 	white-space: pre-line;
-}
-
-#filterable-cards .card {
-	width: 20rem;
-}
-
-.card-text:last-child {
-	font-size: larger;
 }
 
 @media screen and (max-width: 768px) {

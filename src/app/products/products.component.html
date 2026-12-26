@@ -1,228 +1,341 @@
 <div class="container pb-5">
-  <div class="product-catalog-layout mt-4">
-    <aside class="product-filter-sidebar" aria-label="Product filters">
-      <div id="filter-buttons">
-        <div class="product-filter-heading-row">
-          <div class="product-filter-title-group">
-            <h2 class="product-filter-heading">Filters</h2>
-            <button type="button" class="reset-filters-btn" (click)="resetFilters()">Reset filters</button>
-          </div>
-          <button type="button" class="mobile-filter-toggle" aria-controls="product-filter-options"
-            [attr.aria-expanded]="mobileFiltersOpen" (click)="mobileFiltersOpen = !mobileFiltersOpen">
-            {{ mobileFiltersOpen ? 'Hide filters' : 'Show filters' }}
-            <span class="mobile-filter-current">{{ selectedAccords.length ? selectedAccords.length + ' accords selected' : 'All accords' }}</span>
+  <div class="catalog-layout mt-4">
+    <!-- Mobile filter drawer backdrop -->
+    <div
+      class="filter-drawer-backdrop"
+      *ngIf="mobileFiltersOpen"
+      (click)="mobileFiltersOpen = false"
+      aria-hidden="true">
+    </div>
+
+    <!-- Desktop sticky sidebar / Mobile slide-in filter drawer -->
+    <aside
+      id="product-filter-drawer"
+      class="filter-sidebar"
+      [class.drawer-open]="mobileFiltersOpen"
+      aria-label="Product filters">
+
+      <div class="filter-sidebar-header">
+        <div class="filter-title-row">
+          <h2 class="filter-heading">
+            Filters
+            <span class="filter-total-badge" *ngIf="activeFilterCount > 0">{{ activeFilterCount }}</span>
+          </h2>
+          <button
+            *ngIf="activeFilterCount > 0"
+            type="button"
+            class="reset-filters-btn"
+            (click)="resetFilters()">
+            Reset all
           </button>
         </div>
-        <div id="product-filter-options" class="product-filter-content" [class.mobile-open]="mobileFiltersOpen">
-          <button type="button" class="filter-section-toggle" aria-controls="accord-filter-options"
-            [attr.aria-expanded]="accordSectionOpen" (click)="accordSectionOpen = !accordSectionOpen">
-            <span>By Accords</span><span aria-hidden="true">{{ accordSectionOpen ? '−' : '+' }}</span>
-          </button>
-          <div id="accord-filter-options" class="filter-section-content" [hidden]="!accordSectionOpen">
-            <div class="category-filter-list" role="group" aria-label="Filter products by fragrance family">
-              <button type="button" class="category-filter-btn" [class.active]="selectedAccords.length === 0"
-                [attr.aria-pressed]="selectedAccords.length === 0" (click)="selectedAccords = []">All accords</button>
-              <button type="button" class="category-filter-btn" *ngFor="let accord of accordOptions"
-                [class.active]="isAccordSelected(accord)" [attr.aria-pressed]="isAccordSelected(accord)"
-                (click)="setAccordFilter(accord)">
-                <span class="accord-option-swatch" [style.--accord-color]="getAccordColor(accord)"></span>{{ accord }}
-              </button>
+        <button
+          type="button"
+          class="drawer-close-btn"
+          aria-label="Close filters"
+          (click)="mobileFiltersOpen = false">
+          &times;
+        </button>
+      </div>
+
+      <div class="filter-sidebar-body">
+        <!-- By Accords -->
+        <section class="filter-accordion">
+          <div class="accordion-header-row">
+            <button
+              type="button"
+              class="accordion-toggle"
+              aria-controls="accord-filter-options"
+              [attr.aria-expanded]="accordSectionOpen"
+              (click)="accordSectionOpen = !accordSectionOpen">
+              <span class="accordion-title">
+                By Accords
+                <span class="section-count-badge" *ngIf="selectedAccords.length">{{ selectedAccords.length }}</span>
+              </span>
+              <span class="accordion-symbol" aria-hidden="true">{{ accordSectionOpen ? '−' : '+' }}</span>
+            </button>
+            <button
+              *ngIf="selectedAccords.length"
+              type="button"
+              class="section-clear-btn"
+              (click)="clearAccords()">
+              Clear
+            </button>
+          </div>
+
+          <div id="accord-filter-options" class="accordion-panel" [class.is-open]="accordSectionOpen">
+            <div class="accordion-panel-inner">
+              <div class="checkbox-filter-list" role="group" aria-label="Filter products by fragrance accords">
+                <label
+                  class="checkbox-filter-item"
+                  *ngFor="let accord of accordOptions"
+                  [class.is-checked]="isAccordSelected(accord)">
+                  <input
+                    type="checkbox"
+                    class="filter-checkbox-input"
+                    [checked]="isAccordSelected(accord)"
+                    (change)="setAccordFilter(accord)" />
+                  <span class="accord-option-swatch" [style.--accord-color]="getAccordColor(accord)"></span>
+                  <span class="filter-item-label">{{ accord }}</span>
+                  <span class="filter-item-count">{{ getAccordCount(accord) }}</span>
+                </label>
+              </div>
             </div>
           </div>
-          <button type="button" class="filter-section-toggle" aria-controls="gender-filter-options"
-            [attr.aria-expanded]="genderSectionOpen" (click)="genderSectionOpen = !genderSectionOpen">
-            <span>By Gender</span><span aria-hidden="true">{{ genderSectionOpen ? '−' : '+' }}</span>
-          </button>
-          <div id="gender-filter-options" class="filter-section-content" [hidden]="!genderSectionOpen">
-            <div class="category-filter-list" role="group" aria-label="Filter products by gender">
-              <button type="button" class="category-filter-btn" [class.active]="selectedGenders.length === 0"
-                [attr.aria-pressed]="selectedGenders.length === 0" (click)="selectedGenders = []">All genders</button>
-              <button type="button" class="category-filter-btn" [class.active]="selectedGenders.includes('Male')"
-                [attr.aria-pressed]="selectedGenders.includes('Male')" (click)="setGenderFilter('Male')">Men</button>
-              <button type="button" class="category-filter-btn" [class.active]="selectedGenders.includes('Female')"
-                [attr.aria-pressed]="selectedGenders.includes('Female')" (click)="setGenderFilter('Female')">Women</button>
-              <button type="button" class="category-filter-btn" [class.active]="selectedGenders.includes('Unisex')"
-                [attr.aria-pressed]="selectedGenders.includes('Unisex')"
-                (click)="setGenderFilter('Unisex')">Unisex</button>
+        </section>
+
+        <!-- By Gender -->
+        <section class="filter-accordion">
+          <div class="accordion-header-row">
+            <button
+              type="button"
+              class="accordion-toggle"
+              aria-controls="gender-filter-options"
+              [attr.aria-expanded]="genderSectionOpen"
+              (click)="genderSectionOpen = !genderSectionOpen">
+              <span class="accordion-title">
+                By Gender
+                <span class="section-count-badge" *ngIf="selectedGenders.length">{{ selectedGenders.length }}</span>
+              </span>
+              <span class="accordion-symbol" aria-hidden="true">{{ genderSectionOpen ? '−' : '+' }}</span>
+            </button>
+            <button
+              *ngIf="selectedGenders.length"
+              type="button"
+              class="section-clear-btn"
+              (click)="clearGenders()">
+              Clear
+            </button>
+          </div>
+
+          <div id="gender-filter-options" class="accordion-panel" [class.is-open]="genderSectionOpen">
+            <div class="accordion-panel-inner">
+              <div class="checkbox-filter-list" role="group" aria-label="Filter products by gender">
+                <label
+                  class="checkbox-filter-item"
+                  *ngFor="let gender of genderOptions"
+                  [class.is-checked]="selectedGenders.includes(gender)">
+                  <input
+                    type="checkbox"
+                    class="filter-checkbox-input"
+                    [checked]="selectedGenders.includes(gender)"
+                    (change)="setGenderFilter(gender)" />
+                  <span class="filter-item-label">{{ gender }}</span>
+                  <span class="filter-item-count">{{ getGenderCount(gender) }}</span>
+                </label>
+              </div>
             </div>
           </div>
-          <button type="button" class="filter-section-toggle" aria-controls="price-filter-options"
-            [attr.aria-expanded]="priceSectionOpen" (click)="priceSectionOpen = !priceSectionOpen">
-            <span>By Price</span><span aria-hidden="true">{{ priceSectionOpen ? '−' : '+' }}</span>
-          </button>
-          <div id="price-filter-options" class="filter-section-content" [hidden]="!priceSectionOpen">
-            <label class="price-filter-label" for="product-price-filter">Up to {{ currencySymbol }}{{ priceFilter
-              }}</label>
-            <input id="product-price-filter" class="price-filter-slider" type="range" min="0" [max]="maxAvailablePrice"
-              [value]="priceFilter" [disabled]="!maxAvailablePrice" [style.--range-progress]="priceProgress + '%'"
-              (input)="setPriceFilter($event)" aria-label="Maximum product price" />
-            <div class="price-filter-limits">
-              <span>{{ currencySymbol }}0</span>
-              <span>{{ currencySymbol }}{{ maxAvailablePrice }}</span>
+        </section>
+
+        <!-- By Price -->
+        <section class="filter-accordion">
+          <div class="accordion-header-row">
+            <button
+              type="button"
+              class="accordion-toggle"
+              aria-controls="price-filter-options"
+              [attr.aria-expanded]="priceSectionOpen"
+              (click)="priceSectionOpen = !priceSectionOpen">
+              <span class="accordion-title">
+                By Price
+                <span class="section-count-badge" *ngIf="isPriceFiltered">1</span>
+              </span>
+              <span class="accordion-symbol" aria-hidden="true">{{ priceSectionOpen ? '−' : '+' }}</span>
+            </button>
+            <button
+              *ngIf="isPriceFiltered"
+              type="button"
+              class="section-clear-btn"
+              (click)="resetPriceFilter()">
+              Reset
+            </button>
+          </div>
+
+          <div id="price-filter-options" class="accordion-panel" [class.is-open]="priceSectionOpen">
+            <div class="accordion-panel-inner">
+              <label class="price-filter-label" for="product-price-filter">
+                Up to <strong>{{ currencySymbol }}{{ priceFilter }}</strong>
+              </label>
+              <input
+                id="product-price-filter"
+                class="price-filter-slider"
+                type="range"
+                min="0"
+                [max]="maxAvailablePrice"
+                [value]="priceFilter"
+                [disabled]="!maxAvailablePrice"
+                [style.--range-progress]="priceProgress + '%'"
+                (input)="setPriceFilter($event)"
+                aria-label="Maximum product price" />
+              <div class="price-filter-limits">
+                <span>{{ currencySymbol }}0</span>
+                <span>{{ currencySymbol }}{{ maxAvailablePrice }}</span>
+              </div>
             </div>
           </div>
-        </div>
+        </section>
+      </div>
+
+      <div class="drawer-footer">
+        <button type="button" class="drawer-apply-btn" (click)="mobileFiltersOpen = false">
+          Show {{ filteredCards.length }} {{ filteredCards.length === 1 ? 'fragrance' : 'fragrances' }}
+        </button>
       </div>
     </aside>
 
-    <!-- 4x4 Product Grid -->
-    <div class="products-grid" id="filterable-cards">
-      <div class="card product-card p-0" *ngFor="let card of filteredCards" (click)="openModal(card)">
-        <!-- Card Image Slider -->
-        <div class="card-slider-wrap">
-          <img loading="lazy" class="card-slider-img" [src]="card.images[getCardSlide(card)]" [alt]="card.title" />
-
-          <button *ngIf="card.images.length > 1" type="button" class="slider-arrow slider-prev"
-            aria-label="Previous image" (click)="prevCardImage(card, $event)">
-            &#8249;
+    <!-- Main Catalog Area -->
+    <section class="catalog-main" aria-label="Fragrance catalog">
+      <!-- Listing Toolbar: Search, Sort, Count, Mobile Filter Trigger -->
+      <div class="catalog-toolbar">
+        <div class="search-field-wrap">
+          <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/>
+          </svg>
+          <input
+            type="search"
+            class="catalog-search-input"
+            [(ngModel)]="searchQuery"
+            placeholder="Search fragrances, notes, accords..."
+            aria-label="Search fragrances, notes, or accords" />
+          <button
+            *ngIf="searchQuery.trim()"
+            type="button"
+            class="search-clear-btn"
+            aria-label="Clear search"
+            (click)="clearSearch()">
+            &times;
           </button>
-          <button *ngIf="card.images.length > 1" type="button" class="slider-arrow slider-next" aria-label="Next image"
-            (click)="nextCardImage(card, $event)">
-            &#8250;
-          </button>
-
-          <div class="slider-dots" *ngIf="card.images.length > 1">
-            <button *ngFor="let img of card.images; let i = index" type="button" class="slider-dot"
-              [class.active]="getCardSlide(card) === i" (click)="setCardImage(card, i, $event)"
-              [attr.aria-label]="'View image ' + (i + 1)"></button>
-          </div>
-
-          <div class="product-badges">
-            <span class="accord-corner-badge" [style.--accord-color]="getAccordColor(card.dataName)"
-              [style.--badge-text]="getAccordTextColor(card.dataName)">{{ card.dataName }}</span>
-          </div>
-          <span class="gender-corner-badge" *ngIf="card.gender" [attr.aria-label]="card.gender" [title]="card.gender">
-            <span aria-hidden="true">{{ getGenderSymbol(card.gender) }}</span>
-          </span>
         </div>
 
-        <div class="card-body d-flex flex-column p-3">
-          <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
-            <div>
-              <h6 class="card-title mb-0">{{ card.title }}</h6>
-              <small class="product-subtitle">{{ card.subtitle }}</small>
+        <div class="toolbar-actions">
+          <button
+            type="button"
+            class="mobile-drawer-trigger"
+            aria-controls="product-filter-drawer"
+            [attr.aria-expanded]="mobileFiltersOpen"
+            (click)="mobileFiltersOpen = true">
+            <span>Filters</span>
+            <span class="trigger-count" *ngIf="activeFilterCount > 0">{{ activeFilterCount }}</span>
+          </button>
+
+          <div class="sort-control">
+            <label for="catalogSortSelect" class="sort-label">Sort:</label>
+            <select
+              id="catalogSortSelect"
+              class="catalog-sort-select"
+              [(ngModel)]="sortBy"
+              aria-label="Sort products">
+              <option value="featured">Featured</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+              <option value="newest">Newest</option>
+              <option value="popularity" *ngIf="hasPopularityData">Popularity</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Product Count & Removable Active Filter Chips -->
+      <div class="catalog-meta-bar" *ngIf="!isLoading && !loadError">
+        <p class="product-count-text" aria-live="polite">
+          Showing <strong>{{ filteredCards.length }}</strong> of <strong>{{ cards.length }}</strong>
+          {{ cards.length === 1 ? 'fragrance' : 'fragrances' }}
+        </p>
+
+        <div class="active-chips-row" *ngIf="activeFilterChips.length">
+          <button
+            *ngFor="let chip of activeFilterChips"
+            type="button"
+            class="active-filter-chip"
+            [attr.aria-label]="'Remove filter ' + chip.label"
+            (click)="chip.remove()">
+            <span>{{ chip.label }}</span>
+            <span class="chip-close" aria-hidden="true">&times;</span>
+          </button>
+          <button type="button" class="clear-all-chips-btn" (click)="resetFilters()">
+            Clear all
+          </button>
+        </div>
+      </div>
+
+      <!-- Loading Skeleton State -->
+      <div class="products-grid" *ngIf="isLoading" aria-label="Loading fragrances">
+        <div class="skeleton-card" *ngFor="let item of skeletonPlaceholders">
+          <div class="skeleton-media"></div>
+          <div class="skeleton-body">
+            <div class="skeleton-line skeleton-title"></div>
+            <div class="skeleton-line skeleton-sub"></div>
+            <div class="skeleton-pills">
+              <span class="skeleton-pill"></span>
+              <span class="skeleton-pill"></span>
             </div>
-            <span class="product-price">{{ currencySymbol }}{{ getActiveSize(card).price }}</span>
-          </div>
-
-          <!-- 20ml / 50ml Size Selector -->
-          <div class="size-selector my-2">
-            <button *ngFor="let size of card.sizes; let idx = index" type="button" class="size-pill"
-              [class.active]="getActiveSize(card).label === size.label" (click)="selectSize(card, idx, $event)">
-              {{ size.label }}
-            </button>
-          </div>
-
-          <div class="product-accords" aria-label="Key accords">
-            <span class="product-accord-pill" *ngFor="let accord of card.accords | slice:0:3"
-              [style.--accord-color]="getAccordColor(accord)" [style.--accord-text]="getAccordTextColor(accord)">{{
-              accord }}</span>
-          </div>
-
-          <div class="mt-auto">
-            <button *ngIf="getQuantity(card) === 0" type="button" class="add-to-cart-btn w-100"
-              (click)="addToCart(card, $event)">
-              Add to Cart
-            </button>
-
-            <div *ngIf="getQuantity(card) > 0" class="in-cart-controls">
-              <div class="product-qty-stepper">
-                <button type="button" class="stepper-btn" aria-label="Decrease quantity"
-                  (click)="decrement(card, $event)">&minus;</button>
-                <span class="stepper-val">{{ getQuantity(card) }}</span>
-                <button type="button" class="stepper-btn" aria-label="Increase quantity"
-                  (click)="increment(card, $event)">+</button>
-              </div>
-              <button type="button" class="view-cart-btn flex-grow-1" (click)="openCart($event)">
-                View Cart
-              </button>
-            </div>
+            <div class="skeleton-btn"></div>
           </div>
         </div>
       </div>
-    </div>
-  </div>
-</div>
 
-<!-- Insta-style Carousel Modal with Notes & Accords -->
-<div class="insta-modal-backdrop" *ngIf="modalItem" (click)="closeModal()">
-  <div class="insta-modal" (click)="$event.stopPropagation()">
-    <button type="button" class="insta-close-btn" aria-label="Close" (click)="closeModal()">&times;</button>
-
-    <div class="insta-media-pane">
-      <!-- Story Progress Bars -->
-      <div class="story-bars">
-        <div class="story-bar" *ngFor="let img of modalItem.images; let i = index"
-          [class.active]="i === modalSlideIndex" (click)="modalSlideIndex = i"></div>
-      </div>
-
-      <img [src]="modalItem.images[modalSlideIndex]" [alt]="modalItem.title" class="insta-media-img" />
-
-      <button *ngIf="modalItem.images.length > 1" type="button" class="insta-nav insta-prev"
-        (click)="prevModalSlide()">&#8249;</button>
-      <button *ngIf="modalItem.images.length > 1" type="button" class="insta-nav insta-next"
-        (click)="nextModalSlide()">&#8250;</button>
-    </div>
-
-    <div class="insta-details-pane">
-      <div class="insta-eyebrow">THE EVARAA &bull; {{ modalItem.dataName }}</div>
-      <h4 class="insta-title mb-1">{{ modalItem.title }}</h4>
-      <p class="insta-sub mb-3">{{ modalItem.subtitle }}</p>
-      <p class="insta-desc mb-3">{{ modalItem.description }}</p>
-
-      <div class="insta-section-label">Key Accords</div>
-      <div class="accords-list mb-3">
-        <span class="accord-pill" *ngFor="let accord of modalItem.accords"
-          [style.--accord-color]="getAccordColor(accord)" [style.--accord-text]="getAccordTextColor(accord)">{{ accord
-          }}</span>
-      </div>
-
-      <div class="insta-section-label">Fragrance Notes</div>
-      <div class="notes-pyramid mb-3">
-        <div class="note-row"><strong>Top:</strong> {{ modalItem.notes.top }}</div>
-        <div class="note-row"><strong>Middle:</strong> {{ modalItem.notes.middle }}</div>
-        <div class="note-row"><strong>Base:</strong> {{ modalItem.notes.base }}</div>
-      </div>
-
-      <div class="insta-section-label">Select Size</div>
-      <div class="d-flex align-items-center justify-content-between mb-3">
-        <div class="size-selector">
-          <button *ngFor="let size of modalItem.sizes; let idx = index" type="button" class="size-pill"
-            [class.active]="getActiveSize(modalItem).label === size.label" (click)="selectSize(modalItem, idx)">
-            {{ size.label }}
-          </button>
-        </div>
-        <span class="insta-price">{{ currencySymbol }}{{ getActiveSize(modalItem).price }}</span>
-      </div>
-
-      <button *ngIf="getQuantity(modalItem) === 0" type="button" class="add-to-cart-btn w-100"
-        (click)="addToCart(modalItem)">
-        Add {{ getActiveSize(modalItem).label }} to Cart
-      </button>
-
-      <div *ngIf="getQuantity(modalItem) > 0" class="in-cart-controls">
-        <div class="product-qty-stepper">
-          <button type="button" class="stepper-btn" (click)="decrement(modalItem)">&minus;</button>
-          <span class="stepper-val">{{ getQuantity(modalItem) }}</span>
-          <button type="button" class="stepper-btn" (click)="increment(modalItem)">+</button>
-        </div>
-        <button type="button" class="view-cart-btn flex-grow-1" (click)="closeModal(); openCart()">
-          View Cart
+      <!-- Error State -->
+      <div class="catalog-state-box" *ngIf="!isLoading && loadError">
+        <h3>Couldn't load fragrances</h3>
+        <p>{{ loadError }}</p>
+        <button type="button" class="state-action-btn" (click)="loadFirebaseCatalog()">
+          Try Again
         </button>
       </div>
-    </div>
+
+      <!-- Empty Filter State -->
+      <div class="catalog-state-box" *ngIf="!isLoading && !loadError && filteredCards.length === 0">
+        <h3>No matching fragrances found</h3>
+        <p>Try removing some filters, increasing your price limit, or clearing your search.</p>
+        <button type="button" class="state-action-btn" (click)="resetFilters()">
+          Clear All Filters
+        </button>
+      </div>
+
+      <!-- Product Grid -->
+      <div class="products-grid" id="filterable-cards" *ngIf="!isLoading && !loadError && filteredCards.length > 0">
+        <app-product-card
+          *ngFor="let card of filteredCards; trackBy: trackByIdBase"
+          [item]="card"
+          [currencySymbol]="currencySymbol"
+          [selectedSizeIndex]="getSelectedSizeIndex(card)"
+          [quantity]="getQuantity(card)"
+          (selectSizeChange)="selectSize(card, $event)"
+          (addToCartClick)="addToCart(card)"
+          (incrementClick)="increment(card)"
+          (decrementClick)="decrement(card)"
+          (viewCartClick)="openCart()"
+          (openDetailsClick)="openModal(card)">
+        </app-product-card>
+      </div>
+    </section>
   </div>
 </div>
+
+<!-- Product Detail Modal -->
+<app-product-detail-modal
+  [item]="modalItem"
+  [relatedItems]="getRelatedProducts(modalItem)"
+  [currencySymbol]="currencySymbol"
+  [selectedSizeIndex]="modalItem ? getSelectedSizeIndex(modalItem) : 0"
+  [cartQuantity]="modalItem ? getQuantity(modalItem) : 0"
+  (closeModal)="closeModal()"
+  (selectSizeChange)="modalItem && selectSize(modalItem, $event)"
+  (addToCartWithQty)="modalItem && addToCart(modalItem, $event)"
+  (viewCartClick)="openCart()"
+  (selectRelatedItem)="openModal($event)">
+</app-product-detail-modal>
 
 <!-- Floating Cart Bar -->
 <div class="floating-cart-bar" *ngIf="(totalCount$ | async) as count">
   <div class="floating-cart-inner">
-    <div>
-      <strong>{{ count }} item(s)</strong> in cart
+    <div class="floating-cart-summary">
+      <strong>{{ count }} {{ count === 1 ? 'item' : 'items' }}</strong> in cart
       <span class="mx-2">&bull;</span>
       <strong>{{ currencySymbol }}{{ totalAmount$ | async }}</strong>
     </div>
-    <button type="button" class="btn btn-light btn-sm fw-semibold" (click)="openCart()">
+    <button type="button" class="floating-cart-cta" (click)="openCart()">
       Open Cart &amp; Checkout
     </button>
   </div>

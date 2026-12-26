@@ -11,6 +11,7 @@ import { ORDER_CONFIG } from '../config/order.config';
 import { Product } from '../models/cart.model';
 import { CartService } from '../services/cart.service';
 import { FirebaseService } from '../services/firebase.service';
+import { SeoService } from '../services/seo.service';
 
 export type SortOption = 'featured' | 'price-asc' | 'price-desc' | 'newest' | 'popularity';
 
@@ -57,10 +58,23 @@ export class ProductsComponent implements OnInit {
 
   constructor(
     private readonly cartService: CartService,
-    private readonly firebaseService: FirebaseService
+    private readonly firebaseService: FirebaseService,
+    private readonly seo: SeoService
   ) { }
 
   ngOnInit(): void {
+    this.seo.updatePage({
+      title: 'Shop Eau De Parfum Fragrances | THE EVARAA',
+      description: 'Shop THE EVARAA Eau De Parfum fragrances in fresh, floral and woody families. Explore signature scents, fragrance notes, multiple bottle sizes and curated gift sets.',
+      url: 'https://theevaraalifestyle.com/products',
+      structuredData: {
+        '@context': 'https://schema.org',
+        '@type': 'CollectionPage',
+        name: 'THE EVARAA Eau De Parfum Collection',
+        url: 'https://theevaraalifestyle.com/products',
+        description: 'Fresh, floral and woody Eau De Parfum fragrances and curated gift sets.'
+      }
+    });
     this.scrollToTop();
     const filter: string | null = sessionStorage.getItem('filter');
     if (filter === 'Fresh' || filter === 'Floral' || filter === 'Woody') {
@@ -100,6 +114,21 @@ export class ProductsComponent implements OnInit {
         this.selectedSizeIndex[card.idBase] = card.sizes.length > 1 ? 1 : 0;
       }
       this.priceFilter = this.maxAvailablePrice;
+      this.seo.setStructuredData({
+        '@context': 'https://schema.org',
+        '@type': 'CollectionPage',
+        name: 'THE EVARAA Eau De Parfum Collection',
+        url: 'https://theevaraalifestyle.com/products',
+        mainEntity: {
+          '@type': 'ItemList',
+          itemListElement: this.cards.map((card, index) => ({
+            '@type': 'ListItem',
+            position: index + 1,
+            url: 'https://theevaraalifestyle.com/products/' + encodeURIComponent(card.idBase),
+            name: card.title + ' ' + card.subtitle
+          }))
+        }
+      });
     } catch (error) {
       this.loadError = 'Unable to load the fragrance catalog right now. Please try again.';
       console.warn('Firebase catalog unavailable:', error);

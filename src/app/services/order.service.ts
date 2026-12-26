@@ -7,13 +7,11 @@ import {
   OrderPayload,
   OrderSubmissionResult
 } from '../models/cart.model';
-import { FirebaseService } from './firebase.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class OrderService {
-  constructor(private readonly firebaseService: FirebaseService) {}
   buildOrderPayload(items: CartItem[], customer: CustomerDetails): OrderPayload {
     const now = new Date();
     const orderItems: OrderItemPayload[] = items.map(item => ({
@@ -107,21 +105,23 @@ export class OrderService {
     }
 
     try {
-      const firebaseResponse = await this.firebaseService.setDocument('orders', order.orderId, {
-        ...order,
-        status: 'pending'
+      const response = await fetch('/.netlify/functions/save-order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(order)
       });
+      const payload = await response.json().catch(() => null) as { ok?: boolean; error?: string } | null;
+      if (!response.ok) {
+        throw new Error(payload?.error || `Firebase function returned HTTP ${response.status}.`);
+      }
+      if (!payload?.ok) {
+        throw new Error(payload?.error || 'Firebase function returned an unexpected response.');
+      }
       firebaseLogged = true;
-      console.info('[Firestore order write completed]', {
-        orderId: order.orderId,
-        response: firebaseResponse
-      });
+      console.info('[Firestore order write completed]', { orderId: order.orderId });
     } catch (error) {
       firebaseError = error instanceof Error ? error.message : 'Unable to save order to Firebase.';
-      console.error('[Firestore order write failed]', {
-        orderId: order.orderId,
-        error
-      });
+      console.error('[Firestore order write failed]', { orderId: order.orderId, error });
     }
 
     this.openWhatsApp(whatsappUrl);

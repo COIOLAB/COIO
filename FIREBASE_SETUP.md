@@ -60,9 +60,16 @@ These rules make public data readable but prevent client-side admin changes and 
 The Firebase service is generic connectivity groundwork. Product catalog, reviews, site copy, and order workflow still need to be switched over individually, and existing hardcoded content needs to be seeded into Firestore. Firebase cannot import a random JSON file as a collection directly; use the Firebase CLI, an Admin SDK script run locally with private credentials kept outside the repo, or manual document creation. Do not commit credential files.
 
 
+## Netlify order writes
+
+- The Firebase Web app config remains in `src/environments/`; it is public client configuration and does not contain Admin credentials.
+- Orders are written by `netlify/functions/save-order.js` with Firebase Admin. Add `FIREBASE_SERVICE_ACCOUNT_JSON` in **Netlify → Project configuration → Environment variables**, scoped to Functions (and the deploy contexts you use). Set its value to the full service-account JSON as one JSON string. Do not put it in Angular environment files, `.env` files committed to Git, or the repository.
+- The function writes only to `orders` and sets `status: "pending"` on the server. Firestore rules can continue to deny all browser access to orders; Admin SDK bypasses those rules.
+- Redeploy after setting the variable. Missing or malformed credentials make the endpoint return an error without exposing credential details.
+
 ## Cart and order privacy
 - Cart contents currently remain in browser localStorage. This is intentional for guest carts: putting personal cart state in a shared public database would be unsafe and requires sign-in/user-scoped rules.
-- Checkout currently opens WhatsApp and does not save an order to Firestore. Do not enable client-side writes to `orders`. A secure order flow needs a server endpoint/Cloud Function to re-read product prices, validate quantities and customer input, and create the order record.
+- Checkout opens WhatsApp and submits orders to the Netlify function, which validates the request shape and saves it to Firestore. The function currently accepts guest submissions and trusts submitted item prices; before relying on it as a fraud-resistant checkout, add server-side price lookup and abuse protection.
 - Firebase Web API config is public client configuration, not a secret. Firestore rules must enforce permissions; never rely on hiding buttons or frontend checks.
 
 ## Suggested first test documents

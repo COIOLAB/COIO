@@ -1,11 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { CartItem, CustomerDetails } from '../models/cart.model';
-import { FirebaseService } from './firebase.service';
 import { OrderService } from './order.service';
 
 describe('OrderService', () => {
   let service: OrderService;
-  let firebaseStub: { setDocument: jasmine.Spy };
   let fetchSpy: jasmine.Spy;
 
   const sampleItems: CartItem[] = [
@@ -30,15 +28,8 @@ describe('OrderService', () => {
   };
 
   beforeEach(() => {
-    firebaseStub = {
-      setDocument: jasmine.createSpy('setDocument').and.resolveTo(undefined)
-    };
-
     TestBed.configureTestingModule({
-      providers: [
-        OrderService,
-        { provide: FirebaseService, useValue: firebaseStub }
-      ]
+      providers: [OrderService]
     });
 
     service = TestBed.inject(OrderService);
@@ -47,12 +38,11 @@ describe('OrderService', () => {
   });
 
   it('logs the order through the Netlify function when it returns ok: true', async () => {
-    fetchSpy.and.resolveTo(
-      new Response(JSON.stringify({ ok: true, orderId: 'EVARAA-20261220-1234' }), {
+    const successfulResponse = () => new Response(JSON.stringify({ ok: true, orderId: 'EVARAA-20261220-1234' }), {
         status: 200,
         headers: { 'Content-Type': 'application/json' }
-      })
-    );
+      });
+    fetchSpy.and.returnValues(Promise.resolve(successfulResponse()), Promise.resolve(successfulResponse()));
 
     const result = await service.submitOrder(sampleItems, sampleCustomer);
 
@@ -60,13 +50,14 @@ describe('OrderService', () => {
     expect(result.sheetLogged).toBeTrue();
     expect(result.sheetError).toBeUndefined();
     expect(result.firebaseLogged).toBeTrue();
-    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
 
     const [url, init] = fetchSpy.calls.mostRecent().args as [string, RequestInit];
     expect(url).toBe('/.netlify/functions/order-sheet');
     expect(init.method).toBe('POST');
     expect(init.mode).toBeUndefined();
     expect(init.headers).toEqual({ 'Content-Type': 'application/json' });
+    expect(fetchSpy.calls.argsFor(1)[0]).toBe('/.netlify/functions/save-order');
 
     const sentPayload = JSON.parse(String(init.body));
     expect(sentPayload.orderId).toMatch(/^EVARAA-\d{8}-\d{4}$/);
@@ -75,7 +66,10 @@ describe('OrderService', () => {
   });
 
   it('reports sheet failure on HTTP 401 instead of silently marking sheetLogged true', async () => {
-    fetchSpy.and.resolveTo(new Response('Unauthorized', { status: 401 }));
+    fetchSpy.and.returnValues(
+      Promise.resolve(new Response('Unauthorized', { status: 401 })),
+      Promise.resolve(new Response(JSON.stringify({ ok: true }), { status: 200 }))
+    );
 
     const result = await service.submitOrder(sampleItems, sampleCustomer);
 
@@ -85,11 +79,12 @@ describe('OrderService', () => {
   });
 
   it('reports sheet failure when the Apps Script returns ok: false', async () => {
-    fetchSpy.and.resolveTo(
-      new Response(JSON.stringify({ ok: false, error: 'Order sheet is not configured' }), {
+    fetchSpy.and.returnValues(
+      Promise.resolve(new Response(JSON.stringify({ ok: false, error: 'Order sheet is not configured' }), {
         status: 200,
         headers: { 'Content-Type': 'application/json' }
-      })
+      })),
+      Promise.resolve(new Response(JSON.stringify({ ok: true }), { status: 200 }))
     );
 
     const result = await service.submitOrder(sampleItems, sampleCustomer);
@@ -99,11 +94,12 @@ describe('OrderService', () => {
   });
 
   it('reports sheet failure when the webhook returns non-JSON HTML', async () => {
-    fetchSpy.and.resolveTo(
-      new Response('<!doctype html><title>Sign in</title>', {
+    fetchSpy.and.returnValues(
+      Promise.resolve(new Response('<!doctype html><title>Sign in</title>', {
         status: 200,
         headers: { 'Content-Type': 'text/html' }
-      })
+      })),
+      Promise.resolve(new Response(JSON.stringify({ ok: true }), { status: 200 }))
     );
 
     const result = await service.submitOrder(sampleItems, sampleCustomer);

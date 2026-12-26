@@ -1,8 +1,7 @@
 import { Injectable } from '@angular/core';
 import { initializeApp, FirebaseApp } from 'firebase/app';
 import {
-  Firestore, getFirestore, collection, getDocs, doc, getDoc,
-  setDoc, deleteDoc, CollectionReference, DocumentData
+  Firestore, getFirestore, collection, getDocs, doc, getDoc
 } from 'firebase/firestore';
 import { environment } from '../../environments/environment';
 
@@ -28,16 +27,4 @@ export class FirebaseService {
     return snapshot.exists() ? ({ id: snapshot.id, ...snapshot.data() } as T) : null;
   }
 
-  /**
-   * Write a document only where Firestore rules allow it.
-   * Do not expose unrestricted writes to public users; use authenticated access
-   * or a trusted Cloud Function for orders, pricing, inventory, and admin data.
-   */
-  async setDocument(collectionName: string, id: string, data: DocumentData): Promise<void> {
-    await setDoc(doc(this.db, collectionName, id), data);
-  }
-
-  async deleteDocument(collectionName: string, id: string): Promise<void> {
-    await deleteDoc(doc(this.db, collectionName, id));
-  }
 }

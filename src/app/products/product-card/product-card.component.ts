@@ -78,6 +78,11 @@ export class ProductCardComponent implements OnChanges {
     this.slideIndex = index;
   }
 
+  openDetails(event: Event): void {
+    event.stopPropagation();
+    this.openDetailsClick.emit();
+  }
+
   onSelectSize(index: number, event: Event): void {
     event.stopPropagation();
     this.selectSizeChange.emit(index);

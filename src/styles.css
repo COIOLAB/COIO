@@ -29,6 +29,97 @@ a {
   text-decoration: none;
 }
 
+.countdown-screen {
+  min-height: 100dvh;
+  padding: 24px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  background:
+    radial-gradient(circle at 50% 20%, rgba(233, 166, 181, 0.15), transparent 38%),
+    radial-gradient(circle at 20% 15%, #2f172b 0%, var(--night) 55%, #110810 100%);
+}
+
+.countdown-panel {
+  width: min(100%, 520px);
+  padding: clamp(28px, 7vw, 52px) clamp(20px, 6vw, 44px);
+  border: 1px solid var(--border);
+  border-radius: 26px;
+  background: linear-gradient(160deg, rgba(36, 21, 34, 0.92), rgba(28, 16, 27, 0.96));
+  box-shadow: 0 24px 60px rgba(8, 2, 8, 0.55);
+}
+
+.countdown-eyebrow,
+.countdown-date {
+  color: var(--gold);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 2.5px;
+}
+
+.countdown-panel h1 {
+  margin: 24px 0 14px;
+  font-size: clamp(38px, 9vw, 54px);
+}
+
+.countdown-panel h1 em {
+  color: var(--rose);
+}
+
+.countdown-copy {
+  margin: 0 auto;
+  max-width: 330px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.time-status {
+  margin: 18px 0 -12px;
+  color: var(--rose);
+  font-size: 12px;
+}
+
+.countdown {
+  margin: 32px 0 28px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.countdown div {
+  padding: 14px 4px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.countdown strong,
+.countdown span {
+  display: block;
+}
+
+.countdown strong {
+  color: var(--ink);
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(24px, 6vw, 34px);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.countdown span {
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 9px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.countdown-date {
+  margin: 0;
+  color: var(--rose);
+}
+
 .app-shell {
   height: 100dvh;
   min-height: 100svh;
@@ -224,13 +315,13 @@ a {
 
 .photo-memory {
   background-image:
-    url('https://images.unsplash.com/photo-1511988617509-a57c8a288659?auto=format&fit=crop&w=1200&q=85'),
+    url('src/assets/957869770_2703079253503193_5646724733100411305_n.jpg'),
     linear-gradient(160deg, #2d182a 0%, #170c16 100%);
 }
 
 .photo-wish {
   background-image:
-    url('https://images.unsplash.com/photo-1467810563316-b5476525c0f9?auto=format&fit=crop&w=1400&q=85'),
+    url('src/assets/WhatsApp Image 2026-12-28 at 12.22.21 PM.jpeg'),
     linear-gradient(160deg, #2b152a 0%, #120811 100%);
 }
 
@@ -283,10 +374,12 @@ a {
     opacity: 0;
     transform: scale(0.4);
   }
+
   35% {
     opacity: 1;
     transform: scale(1.15);
   }
+
   100% {
     opacity: 0;
     transform: scale(1.45) translateY(-20px);
@@ -564,6 +657,7 @@ h2 em {
     opacity: 0;
     transform: translateY(10px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);

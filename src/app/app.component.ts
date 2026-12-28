@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, HostListener, OnDestroy } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 
 interface StoryStat {
   value: string;
@@ -27,7 +27,23 @@ interface StoryCard {
   standalone: true,
   imports: [CommonModule],
   template: `
-    <div class="app-shell">
+    <main *ngIf="!isUnlocked" class="countdown-screen" aria-live="polite">
+      <section class="countdown-panel">
+        <p class="countdown-eyebrow">A LITTLE NEW YEAR SURPRISE</p>
+        <h1>Our story opens<br><em>at midnight.</em></h1>
+        <p class="countdown-copy">Until then, a little more time for the year we shared.</p>
+        <p class="time-status" *ngIf="!timeAvailable">{{ isSyncing ? 'Checking the time online…' : 'Waiting for an internet time check…' }}</p>
+        <div *ngIf="timeAvailable" class="countdown" aria-label="Time until the surprise opens">
+          <div><strong>{{ remaining.days }}</strong><span>days</span></div>
+          <div><strong>{{ remaining.hours }}</strong><span>hours</span></div>
+          <div><strong>{{ remaining.minutes }}</strong><span>minutes</span></div>
+          <div><strong>{{ remaining.seconds }}</strong><span>seconds</span></div>
+        </div>
+        <p class="countdown-date">JANUARY 1, 2027 · 12:00 AM IST</p>
+      </section>
+    </main>
+
+    <div *ngIf="isUnlocked" class="app-shell">
       <header class="top-bar">
         <a class="brand" href="#" (click)="goTo(0, $event)">for us <span>♥</span></a>
         <div class="top-meta">
@@ -213,7 +229,17 @@ interface StoryCard {
     </div>
   `
 })
-export class AppComponent implements OnDestroy {
+export class AppComponent implements OnInit, OnDestroy {
+  private readonly releaseAt = Date.UTC(2026, 11, 31, 18, 30, 0);
+  private countdownTimer: ReturnType<typeof setInterval> | null = null;
+  private serverTimeAtSync = 0;
+  private syncPerformanceTime = 0;
+  private lastSyncPerformanceTime = 0;
+  isSyncing = false;
+  isUnlocked = false;
+  timeAvailable = false;
+  remaining = { days: '00', hours: '00', minutes: '00', seconds: '00' };
+
   readonly cards: StoryCard[] = [
     {
       id: 'cover',
@@ -287,7 +313,7 @@ export class AppComponent implements OnDestroy {
       eyebrow: "HERE'S TO WHAT'S NEXT",
       title: 'More love. More laughter.',
       accentTitle: 'More us.',
-      body: 'No matter what this year brings or how much the world changes, I hope we keep finding our way to each other — with softer hearts, stronger understanding, and a thousand new reasons to be happy. Happy New Year 2027. I love you. ❤️',
+      body: 'No matter what this year brings or how much the world changes, I hope we keep finding our way to each other — with softer hearts, stronger understanding, and a thousand new reasons to be happy. Happy New Year 2027. I love you Snigdha. ❤️',
       photoClass: 'photo-wish'
     }
   ];
@@ -310,16 +336,73 @@ export class AppComponent implements OnDestroy {
   private exitTimer: ReturnType<typeof setTimeout> | null = null;
   private pulseTimer: ReturnType<typeof setTimeout> | null = null;
 
+  ngOnInit(): void {
+    void this.syncInternetTime();
+    this.countdownTimer = setInterval(() => {
+      this.updateCountdown();
+      const elapsedSinceSync = performance.now() - this.lastSyncPerformanceTime;
+      if (!this.isSyncing && (this.timeAvailable ? elapsedSinceSync >= 60000 : elapsedSinceSync >= 15000)) {
+        void this.syncInternetTime();
+      }
+    }, 1000);
+  }
+
   get activeCard(): StoryCard {
     return this.cards[this.currentIndex];
   }
 
   ngOnDestroy(): void {
+    if (this.countdownTimer) {
+      clearInterval(this.countdownTimer);
+    }
     if (this.exitTimer) {
       clearTimeout(this.exitTimer);
     }
     if (this.pulseTimer) {
       clearTimeout(this.pulseTimer);
+    }
+  }
+
+  private updateCountdown(): void {
+    if (!this.timeAvailable) {
+      return;
+    }
+    const internetNow = this.serverTimeAtSync + (performance.now() - this.syncPerformanceTime);
+    const secondsLeft = Math.max(0, Math.floor((this.releaseAt - internetNow) / 1000));
+    if (secondsLeft === 0) {
+      this.isUnlocked = true;
+    }
+    const pad = (value: number) => String(value).padStart(2, '0');
+    this.remaining = {
+      days: pad(Math.floor(secondsLeft / 86400)),
+      hours: pad(Math.floor((secondsLeft % 86400) / 3600)),
+      minutes: pad(Math.floor((secondsLeft % 3600) / 60)),
+      seconds: pad(secondsLeft % 60)
+    };
+  }
+
+  private async syncInternetTime(): Promise<void> {
+    this.isSyncing = true;
+    this.lastSyncPerformanceTime = performance.now();
+    try {
+      const response = await fetch('https://timeapi.io/api/Time/current/zone?timeZone=UTC', { cache: 'no-store' });
+      if (!response.ok) {
+        throw new Error('Internet time request failed');
+      }
+      const time = await response.json() as { year?: number; month?: number; day?: number; hour?: number; minute?: number; seconds?: number; milliSeconds?: number };
+      const fields = [time.year, time.month, time.day, time.hour, time.minute, time.seconds];
+      if (fields.some((value) => typeof value !== 'number' || !Number.isFinite(value))) {
+        throw new Error('Internet time response was invalid');
+      }
+      this.serverTimeAtSync = Date.UTC(time.year!, time.month! - 1, time.day!, time.hour!, time.minute!, time.seconds!, time.milliSeconds ?? 0);
+      this.syncPerformanceTime = performance.now();
+      this.lastSyncPerformanceTime = this.syncPerformanceTime;
+      this.timeAvailable = true;
+      this.updateCountdown();
+    } catch {
+      this.timeAvailable = false;
+    } finally {
+      this.isSyncing = false;
     }
   }
 

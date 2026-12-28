@@ -3,6 +3,11 @@ export interface SizeOption {
   price: number;
 }
 
+export interface ProductImage {
+  url: string;
+  orderseq: number;
+}
+
 export interface CatalogItem {
   idBase: string;
   orderSeq?: number;
@@ -14,7 +19,7 @@ export interface CatalogItem {
   dataName: 'Fresh' | 'Floral' | 'Woody' | 'Combo';
   category?: string;
   gender?: 'Male' | 'Female' | 'Unisex';
-  images: string[];
+  images: ProductImage[];
   accords: string[];
   notes: {
     top: string;
@@ -62,4 +67,42 @@ export function getAccordTextColor(accord: string): string {
   const green = parseInt(hex.slice(2, 4), 16);
   const blue = parseInt(hex.slice(4, 6), 16);
   return (red * 299 + green * 587 + blue * 114) / 1000 >= 150 ? '#111111' : '#FFFFFF';
+}
+
+/** Normalize string[] or { url, orderseq }[] into an array sorted by ascending orderseq. */
+export function normalizeProductImages(images: unknown): ProductImage[] {
+  if (!Array.isArray(images)) {
+    return [];
+  }
+  const normalized: ProductImage[] = [];
+  images.forEach((entry, index) => {
+    if (typeof entry === 'string' && entry.trim()) {
+      normalized.push({ url: entry.trim(), orderseq: index + 1 });
+      return;
+    }
+    if (entry && typeof entry === 'object') {
+      const candidate = entry as { url?: unknown; orderseq?: unknown };
+      if (typeof candidate.url === 'string' && candidate.url.trim()) {
+        const seq = typeof candidate.orderseq === 'number' && Number.isFinite(candidate.orderseq)
+          ? candidate.orderseq
+          : index + 1;
+        normalized.push({ url: candidate.url.trim(), orderseq: seq });
+      }
+    }
+  });
+  return sortProductImages(normalized);
+}
+
+/** Return a copy of product images sorted by ascending orderseq. */
+export function sortProductImages(images: readonly ProductImage[] | undefined | null): ProductImage[] {
+  if (!Array.isArray(images) || !images.length) {
+    return [];
+  }
+  return [...images].sort((a, b) => a.orderseq - b.orderseq);
+}
+
+/** Return the primary (lowest orderseq) image URL for a product. */
+export function getPrimaryProductImageUrl(images: unknown): string {
+  const sorted = normalizeProductImages(images);
+  return sorted[0]?.url ?? '';
 }

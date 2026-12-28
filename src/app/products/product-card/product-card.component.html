@@ -4,12 +4,12 @@
       loading="lazy"
       decoding="async"
       class="card-media-img"
-      [src]="item.images[slideIndex]"
+      [src]="currentImageUrl"
       [alt]="item.title + ' — ' + item.subtitle"
       (click)="openDetails($event)" />
 
     <button
-      *ngIf="item.images.length > 1"
+      *ngIf="sortedImages.length > 1"
       type="button"
       class="media-arrow media-prev"
       aria-label="Previous product image"
@@ -17,7 +17,7 @@
       &#8249;
     </button>
     <button
-      *ngIf="item.images.length > 1"
+      *ngIf="sortedImages.length > 1"
       type="button"
       class="media-arrow media-next"
       aria-label="Next product image"
@@ -25,13 +25,13 @@
       &#8250;
     </button>
 
-    <div class="media-dots" *ngIf="item.images.length > 1" role="tablist" aria-label="Product image slides">
+    <div class="media-dots" *ngIf="sortedImages.length > 1" role="tablist" aria-label="Product image slides">
       <button
-        *ngFor="let img of item.images; let i = index"
+        *ngFor="let img of sortedImages; let i = index"
         type="button"
         class="media-dot"
         [class.active]="slideIndex === i"
-        [attr.aria-label]="'View image ' + (i + 1) + ' of ' + item.images.length"
+        [attr.aria-label]="'View image ' + (i + 1) + ' of ' + sortedImages.length"
         [attr.aria-selected]="slideIndex === i"
         (click)="setImage(i, $event)">
       </button>

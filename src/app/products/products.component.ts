@@ -4,8 +4,12 @@ import {
   ACCORD_PROFILES,
   CatalogItem,
   EXCLUDED_FILTER_ACCORDS,
+  ProductImage,
   SizeOption,
-  getAccordColor
+  getAccordColor,
+  getPrimaryProductImageUrl,
+  normalizeProductImages,
+  sortProductImages
 } from '../config/accord.utils';
 import { ORDER_CONFIG } from '../config/order.config';
 import { Product } from '../models/cart.model';
@@ -94,12 +98,23 @@ export class ProductsComponent implements OnInit {
       this.sourceIndexById.clear();
 
       this.cards = remoteCards
-        .map((card, sourceIndex) => ({
-          ...card,
-          images: this.comboImageFor(card) ? [this.comboImageFor(card)!, ...(card.images || []).slice(1)] : card.images,
-          accords: ACCORD_PROFILES[card.idBase] ?? card.accords ?? [],
-          sourceIndex
-        }))
+        .map((card, sourceIndex) => {
+          const normalizedImages = normalizeProductImages(card.images);
+          const comboPrimaryUrl = this.comboImageFor(card);
+          const images: ProductImage[] = comboPrimaryUrl
+            ? sortProductImages([
+                { url: comboPrimaryUrl, orderseq: normalizedImages[0]?.orderseq ?? 1 },
+                ...normalizedImages.slice(1)
+              ])
+            : normalizedImages;
+
+          return {
+            ...card,
+            images,
+            accords: ACCORD_PROFILES[card.idBase] ?? card.accords ?? [],
+            sourceIndex
+          };
+        })
         .sort((a, b) => {
           const aOrder = a.orderSeq ?? Number.POSITIVE_INFINITY;
           const bOrder = b.orderSeq ?? Number.POSITIVE_INFINITY;
@@ -503,7 +518,7 @@ export class ProductsComponent implements OnInit {
     const size = this.getActiveSize(item);
     return {
       id: this.getProductId(item),
-      imgSrc: item.images[0],
+      imgSrc: getPrimaryProductImageUrl(item.images),
       title: `${item.title} (${size.label})`,
       description: item.description,
       dataName: item.dataName,

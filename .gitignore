@@ -46,3 +46,8 @@ Thumbs.db
 .env*
 *service-account*.json
 scripts/firebase-service-account.json
+/backups
+migrateProductImages.js
+*.md
+*.md
+FIREBASE_SETUP.md

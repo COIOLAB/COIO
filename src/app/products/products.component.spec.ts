@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
+import { RouterTestingModule } from '@angular/router/testing';
 import { CatalogItem } from '../config/accord.utils';
 import { CartService } from '../services/cart.service';
 import { FirebaseService } from '../services/firebase.service';
@@ -23,7 +24,11 @@ describe('ProductsComponent', () => {
       description: 'Fresh marine fragrance.',
       dataName: 'Fresh',
       gender: 'Male',
-      images: ['assets/images/evaraa/breeze.png', 'assets/images/evaraa/about-collection.png'],
+      images: [
+        { url: 'assets/images/evaraa/blue-box-back.png', orderseq: 5 },
+        { url: 'assets/images/evaraa/breeze.png', orderseq: 1 },
+        { url: 'assets/images/evaraa/blue-box-front.png', orderseq: 4 }
+      ],
       accords: ['Marine', 'Citrus'],
       notes: { top: 'Sea Water', middle: 'Neroli', base: 'Cedar' },
       sizes: [{ label: '20 ml', price: 399 }, { label: '50 ml', price: 799 }]
@@ -36,7 +41,7 @@ describe('ProductsComponent', () => {
       description: 'Elegant white floral.',
       dataName: 'Floral',
       gender: 'Female',
-      images: ['assets/images/evaraa/belle.png'],
+      images: [{ url: 'assets/images/evaraa/belle.png', orderseq: 1 }],
       accords: ['White Floral', 'Floral'],
       notes: { top: 'Jasmine', middle: 'Tuberose', base: 'Creeper' },
       sizes: [{ label: '20 ml', price: 399 }, { label: '50 ml', price: 799 }]
@@ -49,7 +54,7 @@ describe('ProductsComponent', () => {
       description: 'Curated gift trio.',
       dataName: 'Combo',
       gender: 'Unisex',
-      images: ['assets/images/evaraa/combo-box.png'],
+      images: [{ url: 'assets/images/evaraa/combo-box.png', orderseq: 1 }],
       accords: ['Woody', 'Gift Set'],
       notes: { top: 'Ginger', middle: 'Vetiver', base: 'Vanilla' },
       sizes: [{ label: '3 x 20 ml', price: 899 }]
@@ -64,7 +69,7 @@ describe('ProductsComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [FormsModule],
+      imports: [FormsModule, RouterTestingModule],
       declarations: [ProductsComponent, ProductCardComponent, ProductDetailModalComponent],
       providers: [
         CartService,
@@ -80,11 +85,11 @@ describe('ProductsComponent', () => {
     fixture.detectChanges();
   });
 
-  it('excludes Gift Set from accord filter options and keeps accordions expanded', () => {
+  it('excludes Gift Set from accord filter options', () => {
     expect(component.accordOptions).not.toContain('Gift Set');
-    expect(component.accordSectionOpen).toBeTrue();
-    expect(component.genderSectionOpen).toBeTrue();
-    expect(component.priceSectionOpen).toBeTrue();
+    expect(component.accordSectionOpen).toBeFalse();
+    expect(component.genderSectionOpen).toBeFalse();
+    expect(component.priceSectionOpen).toBeFalse();
   });
 
   it('displays Male/Female/Unisex text badges instead of symbols', () => {
@@ -120,6 +125,12 @@ describe('ProductsComponent', () => {
 
     component.sortBy = 'newest';
     expect(component.filteredCards[0].idBase).toBe('evaraa-combo-01');
+  });
+
+  it('sorts product images by ascending orderseq before displaying', () => {
+    const firstCardImg = fixture.debugElement.query(By.css('app-product-card .card-media-img'));
+    expect(firstCardImg.nativeElement.getAttribute('src')).toBe('assets/images/evaraa/breeze.png');
+    expect(component.cards[0].images.map(img => img.orderseq)).toEqual([1, 4, 5]);
   });
 
   it('opens product detail modal with related products and adds selected quantity to cart', () => {

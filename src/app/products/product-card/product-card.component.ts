@@ -1,5 +1,11 @@
 import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
-import { CatalogItem, getAccordColor, getAccordTextColor } from '../../config/accord.utils';
+import {
+  CatalogItem,
+  ProductImage,
+  getAccordColor,
+  getAccordTextColor,
+  sortProductImages
+} from '../../config/accord.utils';
 
 @Component({
   selector: 'app-product-card',
@@ -24,9 +30,17 @@ export class ProductCardComponent implements OnChanges {
   private addedTimer: ReturnType<typeof setTimeout> | null = null;
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['item'] && this.item?.images?.length && this.slideIndex >= this.item.images.length) {
+    if (changes['item'] && this.sortedImages.length && this.slideIndex >= this.sortedImages.length) {
       this.slideIndex = 0;
     }
+  }
+
+  get sortedImages(): ProductImage[] {
+    return sortProductImages(this.item?.images);
+  }
+
+  get currentImageUrl(): string {
+    return this.sortedImages[this.slideIndex]?.url ?? '';
   }
 
   get activeSize() {
@@ -59,7 +73,7 @@ export class ProductCardComponent implements OnChanges {
 
   prevImage(event: Event): void {
     event.stopPropagation();
-    const total = this.item.images.length;
+    const total = this.sortedImages.length;
     if (total > 1) {
       this.slideIndex = (this.slideIndex - 1 + total) % total;
     }
@@ -67,7 +81,7 @@ export class ProductCardComponent implements OnChanges {
 
   nextImage(event: Event): void {
     event.stopPropagation();
-    const total = this.item.images.length;
+    const total = this.sortedImages.length;
     if (total > 1) {
       this.slideIndex = (this.slideIndex + 1) % total;
     }

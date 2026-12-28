@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Subscription } from 'rxjs';
-import { CatalogItem } from '../config/accord.utils';
+import { CatalogItem, normalizeProductImages } from '../config/accord.utils';
 import { FirebaseService } from '../services/firebase.service';
 import { SeoService } from '../services/seo.service';
 
@@ -18,7 +18,7 @@ import { SeoService } from '../services/seo.service';
         <div class="row g-4 align-items-start">
           <div class="col-md-6">
             <img class="img-fluid rounded product-seo-image"
-              [src]="item.images[0]" [alt]="item.title + ' ' + item.subtitle + ' by THE EVARAA'"
+              [src]="primaryImageUrl" [alt]="item.title + ' ' + item.subtitle + ' by THE EVARAA'"
               width="900" height="900" fetchpriority="high" />
           </div>
           <div class="col-md-6">
@@ -58,6 +58,7 @@ import { SeoService } from '../services/seo.service';
 })
 export class ProductSeoPageComponent implements OnInit, OnDestroy {
   product: CatalogItem | null = null;
+  primaryImageUrl = '';
   loading = true;
   private routeSubscription?: Subscription;
 
@@ -94,9 +95,15 @@ export class ProductSeoPageComponent implements OnInit, OnDestroy {
         return;
       }
 
-      this.product = item;
+      const normalizedImages = normalizeProductImages(item.images);
+      this.product = {
+        ...item,
+        images: normalizedImages
+      };
+      this.primaryImageUrl = normalizedImages[0]?.url || '';
       const url = 'https://theevaraalifestyle.com/products/' + encodeURIComponent(item.idBase);
-      const image = new URL(item.images[0], 'https://theevaraalifestyle.com/').toString();
+      const imageUrls = normalizedImages.map(img => new URL(img.url, 'https://theevaraalifestyle.com/').toString());
+      const image = imageUrls[0] || 'https://theevaraalifestyle.com/assets/images/evaraa/hero-cover2.png';
       const description = item.description + ' Explore ' + item.title +
         ' Eau De Parfum by THE EVARAA. Available in ' +
         item.sizes.map(size => size.label).join(' and ') + ' sizes.';
@@ -118,7 +125,7 @@ export class ProductSeoPageComponent implements OnInit, OnDestroy {
           '@type': 'Product',
           name: item.title + ' ' + item.subtitle,
           description: item.description,
-          image: [image],
+          image: imageUrls.length ? imageUrls : [image],
           sku: item.idBase,
           category: item.dataName + ' Eau De Parfum',
           brand: { '@type': 'Brand', name: 'THE EVARAA' },

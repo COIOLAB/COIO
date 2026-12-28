@@ -1,5 +1,12 @@
 import { Component, ElementRef, EventEmitter, HostListener, Input, OnChanges, Output, SimpleChanges, ViewChild } from '@angular/core';
-import { CatalogItem, getAccordColor, getAccordTextColor } from '../../config/accord.utils';
+import {
+  CatalogItem,
+  ProductImage,
+  getAccordColor,
+  getAccordTextColor,
+  getPrimaryProductImageUrl,
+  sortProductImages
+} from '../../config/accord.utils';
 
 @Component({
   selector: 'app-product-detail-modal',
@@ -49,6 +56,18 @@ export class ProductDetailModalComponent implements OnChanges {
     }
   }
 
+  get sortedImages(): ProductImage[] {
+    return sortProductImages(this.item?.images);
+  }
+
+  get currentImageUrl(): string {
+    return this.sortedImages[this.slideIndex]?.url ?? '';
+  }
+
+  getPrimaryImage(product: CatalogItem): string {
+    return getPrimaryProductImageUrl(product.images);
+  }
+
   get activeSize() {
     if (!this.item) {
       return { label: '', price: 0 };
@@ -65,17 +84,19 @@ export class ProductDetailModalComponent implements OnChanges {
   }
 
   prevSlide(): void {
-    if (!this.item || this.item.images.length <= 1) {
+    const total = this.sortedImages.length;
+    if (total <= 1) {
       return;
     }
-    this.slideIndex = (this.slideIndex - 1 + this.item.images.length) % this.item.images.length;
+    this.slideIndex = (this.slideIndex - 1 + total) % total;
   }
 
   nextSlide(): void {
-    if (!this.item || this.item.images.length <= 1) {
+    const total = this.sortedImages.length;
+    if (total <= 1) {
       return;
     }
-    this.slideIndex = (this.slideIndex + 1) % this.item.images.length;
+    this.slideIndex = (this.slideIndex + 1) % total;
   }
 
   decreasePendingQty(): void {

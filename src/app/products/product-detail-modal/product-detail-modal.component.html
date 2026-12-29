@@ -100,9 +100,19 @@
       <div class="detail-section">
         <h3 class="detail-section-label">Fragrance Notes</h3>
         <div class="notes-pyramid">
-          <div class="note-row"><strong>Top:</strong> {{ item.notes.top }}</div>
-          <div class="note-row"><strong>Middle:</strong> {{ item.notes.middle }}</div>
-          <div class="note-row"><strong>Base:</strong> {{ item.notes.base }}</div>
+          <ng-container *ngIf="item.includedFragrances?.length; else singleFragranceNotes">
+            <section class="combo-fragrance-notes" *ngFor="let fragrance of item.includedFragrances">
+              <h4>{{ fragrance.title }}</h4>
+              <div class="note-row"><strong>Top:</strong> {{ fragrance.notes.top }}</div>
+              <div class="note-row"><strong>Middle:</strong> {{ fragrance.notes.middle }}</div>
+              <div class="note-row"><strong>Base:</strong> {{ fragrance.notes.base }}</div>
+            </section>
+          </ng-container>
+          <ng-template #singleFragranceNotes>
+            <div class="note-row"><strong>Top:</strong> {{ item.notes.top }}</div>
+            <div class="note-row"><strong>Middle:</strong> {{ item.notes.middle }}</div>
+            <div class="note-row"><strong>Base:</strong> {{ item.notes.base }}</div>
+          </ng-template>
         </div>
       </div>
 

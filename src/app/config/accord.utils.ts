@@ -26,6 +26,10 @@ export interface CatalogItem {
     middle: string;
     base: string;
   };
+  includedFragrances?: Array<{
+    title: string;
+    notes: CatalogItem['notes'];
+  }>;
   sizes: SizeOption[];
 }
 

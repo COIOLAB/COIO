@@ -277,6 +277,16 @@
   gap: 6px;
 }
 
+.combo-fragrance-notes + .combo-fragrance-notes {
+  border-top: 1px solid var(--evaraa-border, #dddddd);
+  padding-top: 8px;
+}
+
+.combo-fragrance-notes h4 {
+  margin: 0 0 4px;
+  font-size: inherit;
+}
+
 .size-selector {
   display: flex;
   flex-wrap: wrap;

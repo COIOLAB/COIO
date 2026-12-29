@@ -97,7 +97,7 @@ export class ProductsComponent implements OnInit {
       const remoteCards = await this.firebaseService.getCollection<CatalogItem>('products');
       this.sourceIndexById.clear();
 
-      this.cards = remoteCards
+      const catalogCards = remoteCards
         .map((card, sourceIndex) => {
           const normalizedImages = normalizeProductImages(card.images);
           const comboPrimaryUrl = this.comboImageFor(card);
@@ -124,6 +124,26 @@ export class ProductsComponent implements OnInit {
           this.sourceIndexById.set(card.idBase, sortedIndex);
           return card;
         });
+
+      const comboContents: Record<string, string[]> = {
+        'evaraa-combo-01': ['evaraa-wanted', 'evaraa-nomad', 'evaraa-allure'],
+        'evaraa-combo-02': ['evaraa-noir', 'evaraa-breeze', 'evaraa-aura'],
+        'evaraa-combo-03': ['evaraa-icon', 'evaraa-sense', 'evaraa-belle']
+      };
+      const cardsById = new Map(catalogCards.map(card => [card.idBase, card]));
+      this.cards = catalogCards.map(card => {
+        const includedIds = comboContents[card.idBase];
+        if (!includedIds) {
+          return card;
+        }
+        return {
+          ...card,
+          includedFragrances: includedIds
+            .map(id => cardsById.get(id))
+            .filter((fragrance): fragrance is CatalogItem => Boolean(fragrance))
+            .map(fragrance => ({ title: fragrance.title, notes: fragrance.notes }))
+        };
+      });
 
       for (const card of this.cards) {
         this.selectedSizeIndex[card.idBase] = card.sizes.length > 1 ? 1 : 0;

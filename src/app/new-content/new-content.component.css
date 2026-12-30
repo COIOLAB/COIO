@@ -1,3 +1,137 @@
+.home-hero {
+  background: #11110f !important;
+  padding: clamp(44px, 6vw, 96px) 28px;
+}
+
+.home-hero-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  align-items: center;
+  gap: clamp(28px, 5vw, 76px);
+  width: min(100%, 1600px);
+  margin: 0 auto;
+}
+
+.home-hero-art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+
+.home-hero-art img {
+  display: block;
+  width: 100%;
+  max-width: 760px;
+  height: auto;
+  object-fit: contain;
+}
+
+.home-hero-copy {
+  max-width: 700px;
+}
+
+.home-hero-eyebrow {
+  margin: 0 0 18px;
+  color: #d2b278 !important;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+}
+
+.home-hero-copy h2 {
+  margin: 0 0 22px;
+  color: #000000 !important;
+  font-size: clamp(38px, 3vw, 64px);
+  font-weight: 600;
+  line-height: 1.14;
+  letter-spacing: -0.035em;
+}
+
+.home-hero-description {
+  margin: 0;
+  color: #000000 !important;
+  font-size: clamp(16px, 1.35vw, 20px);
+  line-height: 1.8;
+}
+
+.home-hero-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 34px;
+  padding: 17px 28px;
+  border-radius: 999px !important;
+  background: #ffd21a !important;
+  color: #15120a !important;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: background-color 180ms ease, transform 180ms ease;
+}
+
+.home-hero-cta,
+.home-hero-cta * {
+  color: #15120a !important;
+}
+
+.home-hero-cta:hover,
+.home-hero-cta:focus-visible {
+  background: #e8bc00 !important;
+  color: #15120a !important;
+  transform: translateY(-2px);
+}
+
+@media (max-width: 900px) {
+  .home-hero-inner {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .home-hero-art img {
+    max-width: 620px;
+  }
+
+  .home-hero-copy {
+    max-width: 680px;
+    margin: 0 auto;
+    text-align: center;
+  }
+}
+
+@media (max-width: 560px) {
+  .home-hero {
+    padding: 34px 18px 48px;
+  }
+
+  .home-hero-copy h2 {
+    font-size: clamp(34px, 9vw, 46px);
+  }
+
+  .home-hero-description {
+    font-size: 16px;
+    line-height: 1.65;
+  }
+}
+
+.section-top-1 {
+  padding-top: 0 !important;
+  padding-bottom: 0px !important;
+}
+
+.offset-negative-1 {
+  margin-top: -16px;
+}
+
+@media (min-width: 992px) {
+  .offset-negative-1 {
+    margin-top: -48px;
+  }
+}
+
 .box-categories-list li {
   position: relative;
   overflow: hidden;
@@ -5,6 +139,12 @@
 }
 
 .cta-box-wrap .list-marked-2 img.category-image {
+  display: block;
+  width: min(100%, 368px);
+  height: clamp(280px, 38vw, 420px);
+  max-width: 100%;
+  object-fit: contain;
+  margin: 0 auto;
   transform: scale(0.9);
   transition: transform 0.35s ease;
 }
@@ -15,13 +155,19 @@
 }
 
 .box-categories-title {
-  left: 50% !important;
+  position: relative !important;
+  left: auto !important;
   right: auto !important;
-  transform: translateX(-50%) !important;
-  bottom: 16px !important;
-  margin: 0 !important;
+  bottom: auto !important;
+  transform: none !important;
+  width: min(100%, 368px) !important;
+  max-width: 100% !important;
+  margin: -69px auto 0 !important;
   padding: 8px 18px !important;
   border-radius: 6px;
+  background-color: #e5e5e5 !important;
+  color: #555555 !important;
+  opacity: 1 !important;
   white-space: nowrap;
   text-align: center;
 }
@@ -32,13 +178,13 @@
   align-items: center;
   justify-content: center;
   gap: 12px;
-  margin: 32px auto 0;
+  margin: 26px auto 0;
   padding: 12px 24px;
   border: 0;
   border-radius: 999px;
   background: #000000 !important;
   box-shadow: none;
-  color: #FFD814 !important;
+  color: #ffffff !important;
   font-size: 16px;
   font-weight: 700;
   line-height: 1.25;
@@ -46,9 +192,14 @@
   transition: background-color 0.2s ease;
 }
 
+.explore-fragrances-btn:hover,
+.explore-fragrances-btn:focus,
+.explore-fragrances-btn:active {
+  color: #ffffff !important;
+}
+
 .explore-fragrances-btn:hover {
   background: #5a5858 !important;
-  color: #FFD814 !important;
 }
 
 .explore-fragrances-btn span {

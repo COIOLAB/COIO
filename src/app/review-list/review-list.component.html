@@ -12,16 +12,13 @@
                         <div class="unit-body">
                             <h5 class="box-icon-classic-title"><a href="#">{{rev.name}}</a></h5>
                             <p class="box-icon-classic-text">{{rev.review}}</p>
-                            <span>
-                                <ul>
-                                    <li  *ngFor="let rating in generateRange(rev.rating)">
-                                        <fa-icon [icon]="star" style="font-size:20px"></fa-icon>
-                                    </li>
-                                </ul>
-                            </span> 
-                            <ng-container *ngFor="let chunk of generateRange(rev.rating)">
-                                <!-- </div> -->   <fa-icon [icon]="star" style="font-size:20px; color:#b5863d;"></fa-icon>
-                              </ng-container>
+                            <div class="review-stars" [attr.aria-label]="rev.rating + ' out of 5 stars'">
+                                <fa-icon
+                                    *ngFor="let chunk of generateRange(rev.rating)"
+                                    [icon]="star"
+                                    style="font-size:18px; color:#b5863d; margin-right:3px;">
+                                </fa-icon>
+                            </div>
                                 
                         </div>
                     </div>

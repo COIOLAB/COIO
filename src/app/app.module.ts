@@ -14,6 +14,10 @@ import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { ReviewListComponent } from './review-list/review-list.component';
 import { CartComponent } from './cart/cart.component';
 import { QRCodeModule } from 'angularx-qrcode';
+import { ProductCardComponent } from './products/product-card/product-card.component';
+import { ProductDetailModalComponent } from './products/product-detail-modal/product-detail-modal.component';
+import { ProductSeoPageComponent } from './products/product-seo-page.component';
+import { ToastComponent } from './toast/toast.component';
 
 @NgModule({
   declarations: [
@@ -25,7 +29,11 @@ import { QRCodeModule } from 'angularx-qrcode';
     ProductsComponent,
     FooterComponent,
     ReviewListComponent,
-    CartComponent
+    CartComponent,
+    ProductCardComponent,
+    ProductDetailModalComponent,
+    ProductSeoPageComponent,
+    ToastComponent
   ],
   imports: [
     BrowserModule,

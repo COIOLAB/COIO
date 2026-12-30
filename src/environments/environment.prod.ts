@@ -1,13 +1,14 @@
 // Replace these placeholders with the Web app config from Firebase Console.
 // Firebase web config is not a service-account key. Never commit service-account credentials.
 export const environment = {
-  production: true,
+  production: false,
   firebase: {
-    apiKey: 'YOUR_FIREBASE_API_KEY',
-    authDomain: 'YOUR_PROJECT_ID.firebaseapp.com',
-    projectId: 'YOUR_PROJECT_ID',
-    storageBucket: 'YOUR_PROJECT_ID.appspot.com',
-    messagingSenderId: 'YOUR_MESSAGING_SENDER_ID',
-    appId: 'YOUR_FIREBASE_APP_ID'
+    apiKey: "AIzaSyCDCsvCkYt3Cj32VcU3yyFo5G9HwwrT0NU",
+    authDomain: "evaraa-9f61a.firebaseapp.com",
+    projectId: "evaraa-9f61a",
+    storageBucket: "evaraa-9f61a.firebasestorage.app",
+    messagingSenderId: "438748965778",
+    appId: "1:438748965778:web:d2f97fb087e219f2a36f4b",
+    measurementId: "G-9EQTDM33CF"
   }
 };

@@ -13,7 +13,6 @@ import {
   providedIn: 'root'
 })
 export class OrderService {
-  constructor() {}
   buildOrderPayload(items: CartItem[], customer: CustomerDetails): OrderPayload {
     const now = new Date();
     const orderItems: OrderItemPayload[] = items.map(item => ({
@@ -100,36 +99,89 @@ export class OrderService {
     }
     if (!ORDER_CONFIG.merchantUpiId) {
       throw new Error('UPI payment details are not configured yet. Please contact COIO to place your order.');
+      const whatsappUrl = this.buildWhatsAppUrl(order);
+
+      const sheetConfigured = true;
+      let sheetLogged = false;
+      let sheetError: string | undefined;
+      let firebaseLogged = false;
+      let firebaseError: string | undefined;
+
+      try {
+        const response = await fetch('/.netlify/functions/order-sheet', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(order)
+        });
+        const payload = await response.json().catch(() => null) as { ok?: boolean; error?: string } | null;
+        if (!response.ok) {
+          throw new Error(payload?.error || `Google Sheets function returned HTTP ${response.status}.`);
+        }
+        if (!payload?.ok) {
+          throw new Error(payload?.error || 'Google Sheets function returned an unexpected response.');
+        }
+        sheetLogged = true;
+        console.info('[Google Sheets order logged]', { orderId: order.orderId, payload });
+      } catch (error) {
+        sheetError = error instanceof Error ? error.message : 'Unable to submit order to Google Sheets.';
+        console.error('[Google Sheets order request failed]', { orderId: order.orderId, error });
+      }
+
+      try {
+        const response = await fetch('/.netlify/functions/save-order', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(order)
+        });
+        const payload = await response.json().catch(() => null) as { ok?: boolean; error?: string } | null;
+        if (!response.ok) {
+          throw new Error(payload?.error || `Firebase function returned HTTP ${response.status}.`);
+        }
+        if (!payload?.ok) {
+          throw new Error(payload?.error || 'Firebase function returned an unexpected response.');
+        }
+        firebaseLogged = true;
+        console.info('[Firestore order write completed]', { orderId: order.orderId });
+      } catch (error) {
+        firebaseError = error instanceof Error ? error.message : 'Unable to save order to Firebase.';
+        console.error('[Firestore order write failed]', { orderId: order.orderId, error: firebaseError });
+      }
+
+      const paymentAccessToken = this.createPaymentAccessToken();
+      const response = await this.postToSheet({
+        action: 'createOrder',
+        order,
+        paymentAccessToken
+      });
+      if (!response.ok) {
+        throw new Error(response.error || 'Unable to save your order. Please try again.');
+      }
+
+      return {
+        order,
+        whatsappUrl: '',
+        upiUri: this.buildUpiUri(order),
+        paymentAccessToken,
+        sheetConfigured: true,
+        sheetLogged: true
+      };
+
+      // whatsappUrl,
+      // sheetConfigured,
+      // sheetLogged,
+      // sheetError,
+      // firebaseLogged,
+      // firebaseError
     }
 
-    const paymentAccessToken = this.createPaymentAccessToken();
-    const response = await this.postToSheet({
-      action: 'createOrder',
-      order,
-      paymentAccessToken
-    });
-    if (!response.ok) {
-      throw new Error(response.error || 'Unable to save your order. Please try again.');
-    }
-
-    return {
-      order,
-      whatsappUrl: '',
-      upiUri: this.buildUpiUri(order),
-      paymentAccessToken,
-      sheetConfigured: true,
-      sheetLogged: true
-    };
-  }
-
-  async submitPayment(orderId: string, paymentAccessToken: string, utr: string): Promise<PaymentSubmissionResult> {
-    const response = await this.postToSheet({
-      action: 'submitPayment',
-      orderId,
-      paymentAccessToken,
-      utr: utr.trim()
-    });
-    if (!response.ok || typeof response.amount !== 'number' || typeof response.submittedAt !== 'string') {
+  async submitPayment(orderId: string, paymentAccessToken: string, utr: string): Promise < PaymentSubmissionResult > {
+      const response = await this.postToSheet({
+        action: 'submitPayment',
+        orderId,
+        paymentAccessToken,
+        utr: utr.trim()
+      });
+      if(!response.ok || typeof response.amount !== 'number' || typeof response.submittedAt !== 'string') {
       throw new Error(response.error || 'Unable to submit payment details. Please try again.');
     }
     return { amount: response.amount, submittedAt: response.submittedAt };

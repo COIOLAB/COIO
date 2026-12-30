@@ -64,6 +64,10 @@ export class ProductDetailModalComponent implements OnChanges {
     return this.sortedImages[this.slideIndex]?.url ?? '';
   }
 
+  get keyAccords(): string[] {
+    return (this.item?.accords || []).filter(accord => accord.trim().toLowerCase() !== 'gift set');
+  }
+
   getPrimaryImage(product: CatalogItem): string {
     return getPrimaryProductImageUrl(product.images);
   }

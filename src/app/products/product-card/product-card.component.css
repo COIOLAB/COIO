@@ -359,3 +359,8 @@
     opacity: 0.9;
   }
 }
+
+.disabled-link {
+  pointer-events: none;
+  cursor: not-allowed !important;
+}

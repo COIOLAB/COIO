@@ -33,7 +33,7 @@
           [src]="currentImageUrl"
           [alt]="item.title + ' image ' + (slideIndex + 1)"
           class="detail-main-img"
-          [style.transform]="slideIndex == 0 ? 'scale(1.5)' : 'scale(1)'"
+          [style.transform]="slideIndex === 0 && item.dataName !== 'Combo' ? 'scale(1.5)' : 'scale(1)'"
            />
 
         <button
@@ -84,12 +84,12 @@
 
       <p class="detail-description">{{ item.description }}</p>
 
-      <div class="detail-section" *ngIf="item.accords?.length">
+      <div class="detail-section" *ngIf="keyAccords.length">
         <h3 class="detail-section-label">Key Accords</h3>
         <div class="accords-list">
           <span
             class="accord-pill"
-            *ngFor="let accord of item.accords"
+            *ngFor="let accord of keyAccords"
             [style.--accord-color]="accordColor(accord)"
             [style.--accord-text]="accordTextColor(accord)">
             {{ accord }}

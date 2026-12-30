@@ -128,7 +128,8 @@ export class ProductsComponent implements OnInit {
       const comboContents: Record<string, string[]> = {
         'evaraa-combo-01': ['evaraa-wanted', 'evaraa-nomad', 'evaraa-allure'],
         'evaraa-combo-02': ['evaraa-noir', 'evaraa-breeze', 'evaraa-aura'],
-        'evaraa-combo-03': ['evaraa-icon', 'evaraa-sense', 'evaraa-belle']
+        'evaraa-combo-03': ['evaraa-icon', 'evaraa-sense', 'evaraa-belle'],
+        'evaraa-combo-04': ['evaraa-aventus', 'evaraa-blush', 'evaraa-eclipse']
       };
       const cardsById = new Map(catalogCards.map(card => [card.idBase, card]));
       this.cards = catalogCards.map(card => {
@@ -422,7 +423,8 @@ export class ProductsComponent implements OnInit {
     const comboImages: Record<string, string> = {
       'evaraa-combo-01': 'assets/images/evaraa/combo-box-01.png',
       'evaraa-combo-02': 'assets/images/evaraa/combo-box-02.png',
-      'evaraa-combo-03': 'assets/images/evaraa/combo-box-03.png'
+      'evaraa-combo-03': 'assets/images/evaraa/combo-box-03.png',
+      'evaraa-combo-04': 'assets/images/evaraa/combo-box-04.png'
     };
     return comboImages[card.idBase] ?? null;
   }

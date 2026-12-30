@@ -1,54 +1,31 @@
 <article class="card product-card">
   <div class="card-media">
-    <img
-      loading="lazy"
-      decoding="async"
-      class="card-media-img"
-      [src]="currentImageUrl"
-      [alt]="item.title + ' — ' + item.subtitle"
-      (click)="openDetails($event)" />
+    <img loading="lazy" decoding="async" class="card-media-img" [src]="currentImageUrl"
+      [alt]="item.title + ' — ' + item.subtitle" (click)="openDetails($event)" />
 
-    <button
-      *ngIf="sortedImages.length > 1"
-      type="button"
-      class="media-arrow media-prev"
-      aria-label="Previous product image"
-      (click)="prevImage($event)">
+    <button *ngIf="sortedImages.length > 1" type="button" class="media-arrow media-prev"
+      aria-label="Previous product image" (click)="prevImage($event)">
       &#8249;
     </button>
-    <button
-      *ngIf="sortedImages.length > 1"
-      type="button"
-      class="media-arrow media-next"
-      aria-label="Next product image"
+    <button *ngIf="sortedImages.length > 1" type="button" class="media-arrow media-next" aria-label="Next product image"
       (click)="nextImage($event)">
       &#8250;
     </button>
 
     <div class="media-dots" *ngIf="sortedImages.length > 1" role="tablist" aria-label="Product image slides">
-      <button
-        *ngFor="let img of sortedImages; let i = index"
-        type="button"
-        class="media-dot"
-        [class.active]="slideIndex === i"
-        [attr.aria-label]="'View image ' + (i + 1) + ' of ' + sortedImages.length"
-        [attr.aria-selected]="slideIndex === i"
-        (click)="setImage(i, $event)">
+      <button *ngFor="let img of sortedImages; let i = index" type="button" class="media-dot"
+        [class.active]="slideIndex === i" [attr.aria-label]="'View image ' + (i + 1) + ' of ' + sortedImages.length"
+        [attr.aria-selected]="slideIndex === i" (click)="setImage(i, $event)">
       </button>
     </div>
 
     <div class="card-top-badges">
-      <span
-        class="family-badge"
-        [style.--accord-color]="accordColor(item.dataName)"
+      <span class="family-badge" [style.--accord-color]="accordColor(item.dataName)"
         [style.--badge-text]="accordTextColor(item.dataName)">
         {{ item.dataName }}
       </span>
 
-      <span
-        class="gender-badge"
-        *ngIf="item.gender"
-        [attr.title]="getGenderTooltip(item.gender)"
+      <span class="gender-badge" *ngIf="item.gender" [attr.title]="getGenderTooltip(item.gender)"
         [attr.aria-label]="getGenderTooltip(item.gender)">
         {{ item.gender }}
       </span>
@@ -59,9 +36,7 @@
     <div class="card-head">
       <div class="card-title-wrap">
         <h3 class="card-title">
-          <a
-            class="card-title-link"
-            [routerLink]="['/products', item.idBase]">
+          <a class="card-title-link disabled-link" aria-disabled="true" [routerLink]="['/products', item.idBase]">
             {{ item.title }}
           </a>
         </h3>
@@ -71,22 +46,15 @@
     </div>
 
     <div class="size-selector" role="group" [attr.aria-label]="'Select size for ' + item.title">
-      <button
-        *ngFor="let size of item.sizes; let idx = index"
-        type="button"
-        class="size-pill"
-        [class.active]="activeSize.label === size.label"
-        [attr.aria-pressed]="activeSize.label === size.label"
+      <button *ngFor="let size of item.sizes; let idx = index" type="button" class="size-pill"
+        [class.active]="activeSize.label === size.label" [attr.aria-pressed]="activeSize.label === size.label"
         (click)="onSelectSize(idx, $event)">
         {{ size.label }}
       </button>
     </div>
 
     <div class="card-accords" aria-label="Key fragrance accords">
-      <span
-        class="accord-tag"
-        *ngFor="let accord of visibleAccords"
-        [style.--accord-color]="accordColor(accord)"
+      <span class="accord-tag" *ngFor="let accord of visibleAccords" [style.--accord-color]="accordColor(accord)"
         [style.--accord-text]="accordTextColor(accord)">
         {{ accord }}
       </span>
@@ -94,30 +62,18 @@
     </div>
 
     <div class="card-actions">
-      <button
-        *ngIf="quantity === 0"
-        type="button"
-        class="add-to-cart-btn"
-        [disabled]="justAdded"
+      <button *ngIf="quantity === 0" type="button" class="add-to-cart-btn" [disabled]="justAdded"
         (click)="onAddToCart($event)">
         {{ justAdded ? 'Added ✓' : 'Add to Cart' }}
       </button>
 
       <div *ngIf="quantity > 0" class="in-cart-controls">
         <div class="qty-stepper" role="group" [attr.aria-label]="'Quantity in cart for ' + item.title">
-          <button
-            type="button"
-            class="stepper-btn"
-            aria-label="Decrease quantity"
-            (click)="onDecrement($event)">
+          <button type="button" class="stepper-btn" aria-label="Decrease quantity" (click)="onDecrement($event)">
             &minus;
           </button>
           <span class="stepper-val" aria-live="polite">{{ quantity }}</span>
-          <button
-            type="button"
-            class="stepper-btn"
-            aria-label="Increase quantity"
-            (click)="onIncrement($event)">
+          <button type="button" class="stepper-btn" aria-label="Increase quantity" (click)="onIncrement($event)">
             +
           </button>
         </div>
